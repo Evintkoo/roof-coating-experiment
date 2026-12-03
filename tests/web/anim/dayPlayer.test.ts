@@ -330,6 +330,7 @@ test("pauseButtonSpaceAndHiddenTabAllStopTheClockH6", async () => {
 
 test("deterministicClockStepsAreExactly16msAndSpeedScalesTheDay", async () => {
   const p = await open({ clock: true })
+  await p.clock.pauseAt(await p.evaluate(() => Date.now() + 100)) // real time must not leak into the measure on a loaded machine
   await p.evaluate(() => window.P.setSpeed(2))
   await p.locator('[data-anim="play"]').click()
   const t0 = (await state(p)).tH
@@ -401,6 +402,7 @@ test("controlsAre44pxAndKeyboardOperableInBothThemes", async () => {
 
 test("onFrameFiresOnSeekStepPlayTickH4", async () => {
   const p = await open({ clock: true })
+  await p.clock.pauseAt(await p.evaluate(() => Date.now() + 100)) // real time must not leak into the measure on a loaded machine
   await p.evaluate(() => {
     ;(window as unknown as { SEEN: number[] }).SEEN = []
     window.P.onFrame((t) =>
