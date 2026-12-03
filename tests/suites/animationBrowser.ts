@@ -223,7 +223,12 @@ export function animationBrowserSuite(S: AnimationScale): void {
   t("reduceMotionSwitchStopsAutoplayAndPausesAPlayingDay", async () => {
     const page = await qa.open({ hash: "#test" })
     await mounted(page)
-    await page.locator('[data-anim="reduce-motion"]').check()
+    // click in the DOM: Playwright's check() scrolls the switch (inside the day player) into view and the viewport observer autoplays first
+    await page.evaluate(() =>
+      (
+        document.querySelector('[data-anim="reduce-motion"]') as HTMLElement
+      ).click(),
+    )
     expect(
       await page.evaluate(() => document.documentElement.dataset.motion),
     ).toBe("reduce")
