@@ -51,8 +51,7 @@ test("documentCarriesTheCoreHashTheTitleAndTheScriptsInOrder", () => {
   )
   // the theme script is first, in <head>, so the stored theme is applied before the first paint
   expect(blocks).toEqual([
-    THEME_INIT_SCRIPT,
-    LEVEL_INIT_SCRIPT,
+    `${THEME_INIT_SCRIPT}${LEVEL_INIT_SCRIPT}`,
     "data",
     "plotly",
     "main",

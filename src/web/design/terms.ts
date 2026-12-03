@@ -155,6 +155,26 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
       "A benefit of 15 W/m² means 15 watts less heat enters through each square metre of roof compared with bare aluminium.",
   },
   {
+    id: "swing",
+    label: "Swing",
+    matches: ["swing"],
+    definition:
+      "How much one output changes when one ingredient is moved from the bottom to the top of its allowed range, with every other input held at the live recipe.",
+    unit: "the unit of the output (for example kelvin for temperature)",
+    meaning:
+      "A large swing means the model says that ingredient matters for that output. It is a model output, not a measurement, and it ignores interactions between ingredients.",
+  },
+  {
+    id: "elasticity",
+    label: "Elasticity",
+    matches: ["elasticity"],
+    definition:
+      "The percentage change of an output for a one percent change of an ingredient, measured at the live recipe.",
+    unit: "none (a ratio of percentages)",
+    meaning:
+      "It describes the slope at the live recipe only. A small elasticity does not mean the ingredient is unimportant over its whole range; the swing shows that.",
+  },
+  {
     id: "weather-data",
     label: "TMYx and NASA POWER weather",
     matches: ["tmyx", "nasa power", "weather"],

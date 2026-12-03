@@ -1,0 +1,102 @@
+// Plan 10 Task 6 (H1, H3, H5, H8, F2): the Impact panel in real Chrome on the real worker pool.
+import { afterAll, beforeAll, expect, test } from "bun:test"
+import { computeImpact } from "../../../src/core/anim/impact"
+import { sweepVariables } from "../../../src/core/anim/sweep"
+import { LIVE_SEED, N_LIVE } from "../../../src/web/liveState"
+import { type Panel8, startPanel8 } from "../../support/panel8Page"
+
+let h: Panel8
+beforeAll(async () => {
+  h = await startPanel8()
+}, 180000)
+afterAll(async () => {
+  await h?.close()
+}, 60000)
+
+test("tableEqualsTheDirectComputationAndShowsNineRows", async () => {
+  const p = await h.open()
+  await p.evaluate(() => window.IP.setOpen(true))
+  expect(await p.evaluate(() => window.IP.compute())).toBe("done")
+  const got = await p.evaluate(() => window.IP.table())
+  const vars = sweepVariables(h.ctx.ranges, h.ctx.weather).filter(
+    (v) => v.group === "design",
+  )
+  const direct = computeImpact(h.ctx, h.live, vars, N_LIVE, LIVE_SEED)
+  expect(got?.vars.length).toBe(9)
+  for (const [i, v] of direct.vars.entries()) {
+    const g = got?.vars[i]
+    expect(g?.key).toBe(v.key)
+    expect(
+      Math.abs((g?.cells.t_max_c.swing as number) - v.cells.t_max_c.swing),
+    ).toBeLessThan(1e-9)
+    expect(
+      Math.abs((g?.cells.r_solar.swing as number) - v.cells.r_solar.swing),
+    ).toBeLessThan(1e-9)
+  }
+  expect(
+    await p.evaluate(
+      () =>
+        document.querySelectorAll(
+          '[data-anim="impact-tornado"] button[data-var]',
+        ).length,
+    ),
+  ).toBe(9)
+  expect(
+    await p.evaluate(
+      () =>
+        document.querySelectorAll('[data-anim="impact-fan"] path[data-var]')
+          .length,
+    ),
+  ).toBe(9)
+}, 240000)
+
+test("pinningAndRefusingTheSameVariableForAAndB", async () => {
+  const p = await h.open()
+  await p.evaluate(() => window.IP.setOpen(true))
+  await p.evaluate(() => window.IP.compute())
+  const first = await p.evaluate(
+    () =>
+      (
+        document.querySelector(
+          '[data-anim="impact-tornado"] button[data-var]',
+        ) as HTMLElement
+      ).dataset.var as string,
+  )
+  await p.click(`[data-anim="impact-tornado"] button[data-var="${first}"]`)
+  expect(await p.evaluate(() => window.IP.state().selection.a)).toBe(first)
+  await p.selectOption('[data-anim="impact-b"]', first)
+  expect(await p.evaluate(() => window.IP.state().selection.b)).toBeNull()
+  expect(await p.textContent('[data-anim="impact-message"]')).toContain(
+    "must be different",
+  )
+}, 240000)
+
+test("playingMovesOnlyTheCursorAndNeverRecomputes", async () => {
+  const p = await h.open()
+  await p.evaluate(() => window.IP.setOpen(true))
+  await p.evaluate(() => window.IP.compute())
+  const before = await p.evaluate(
+    () => window.LOG.filter((l) => l.includes("impact.compute.start")).length,
+  )
+  await p.evaluate(() => window.IP.play())
+  await p.evaluate(() => window.IP.seek(0.5))
+  expect(await p.evaluate(() => window.IP.state().cursor)).toBeCloseTo(0.5, 5)
+  await p.evaluate(() => window.IP.pause())
+  expect(
+    await p.evaluate(
+      () => window.LOG.filter((l) => l.includes("impact.compute.start")).length,
+    ),
+  ).toBe(before)
+}, 240000)
+
+test("aChangedLiveInputMarksTheTableStale", async () => {
+  const p = await h.open()
+  await p.evaluate(() => window.IP.setOpen(true))
+  await p.evaluate(() => window.IP.compute())
+  await p.evaluate(() => {
+    const x = structuredClone(window.LIVE)
+    x.ph = x.ph + 0.1
+    window.A8.setLive(x)
+  })
+  expect(await p.evaluate(() => window.IP.state().state)).toBe("stale")
+}, 240000)

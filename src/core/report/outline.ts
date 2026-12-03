@@ -33,7 +33,7 @@ export const OUTLINE: readonly OutlineSection[] = [
     id: "watch",
     title: "Watch it run",
     question:
-      "What does a day on the roof look like, and can I run the screening myself?",
+      "What does a day on the roof look like, which ingredient moves the result most, and can I run the screening myself?",
     optional: false,
   },
   {

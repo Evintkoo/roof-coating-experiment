@@ -15,6 +15,7 @@ import { tmpdir } from "node:os"
 import { join, relative } from "node:path"
 import { parse, stringify } from "yaml"
 import { THEME_INIT_SCRIPT } from "../src/web/design/theme"
+import { LEVEL_INIT_SCRIPT } from "../src/web/levelToggle"
 
 export const repoRoot = join(import.meta.dir, "..")
 
@@ -323,7 +324,7 @@ export function claimText(html: string): string {
 export function scriptBlocks(html: string): string[] {
   return [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
     .map((m) => m[1] as string)
-    .filter((b) => b !== THEME_INIT_SCRIPT)
+    .filter((b) => b !== `${THEME_INIT_SCRIPT}${LEVEL_INIT_SCRIPT}`)
 }
 
 /**

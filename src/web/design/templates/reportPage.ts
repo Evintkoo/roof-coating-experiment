@@ -71,8 +71,7 @@ export function reportDocument(p: ReportPageProps): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>${THEME_INIT_SCRIPT}</script>
-<script>${LEVEL_INIT_SCRIPT}</script>
+<script>${THEME_INIT_SCRIPT}${LEVEL_INIT_SCRIPT}</script>
 <meta name="spandek-core-sha256" content="${p.core}">
 <title>${esc(p.title)}</title>
 <style>${p.css}</style>

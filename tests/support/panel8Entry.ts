@@ -14,6 +14,10 @@ import {
   type DayPlayer,
   mountDayPlayer,
 } from "../../src/web/anim/dayPlayer"
+import {
+  type ImpactPanel,
+  mountImpactPanel,
+} from "../../src/web/anim/impactPanel"
 import { browserLoop, type Loop } from "../../src/web/anim/loop"
 import { mountSweepPanel, type SweepPanel } from "../../src/web/anim/sweepPanel"
 import { defaultLiveState, LIVE_SEED, N_LIVE } from "../../src/web/liveState"
@@ -25,6 +29,7 @@ type W = {
   L: Loop
   CP: ComparePanel
   SP: SweepPanel
+  IP: ImpactPanel
   LOG: string[]
   LIVE: LiveInputs
   CTX: ReturnType<typeof contextFromJson>
@@ -69,6 +74,23 @@ w.A8 = {
         inline: inlineSweepLane,
         log: (e, l, f) => log(e, l, f),
       })
+    const iRoot = document.querySelector<HTMLElement>("[data-watch-impact]")
+    if (iRoot)
+      w.IP = mountImpactPanel(iRoot, {
+        ctx,
+        ctxJson,
+        workerUrl: URL.createObjectURL(
+          new Blob([workerSrc], { type: "text/javascript" }),
+        ),
+        variables: sweepVariables(ctx.ranges, ctx.weather).filter(
+          (v) => v.group === "design",
+        ),
+        live: () => w.LIVE,
+        controls: () => w.RESULT.controls,
+        loop: w.L,
+        inline: inlineSweepLane,
+        log: (e, l, f) => log(e, l, f),
+      })
   },
   /** A new live result, as the page does after a slider move. */
   setLive(inputs: LiveInputs) {
@@ -78,5 +100,6 @@ w.A8 = {
     w.P.setData(dayDataOf(r, inputs, w.CTX.weather))
     w.CP?.update(r, inputs, w.CTX.weather)
     w.SP?.liveChanged()
+    w.IP?.liveChanged()
   },
 }

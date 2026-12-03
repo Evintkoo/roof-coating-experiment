@@ -11,10 +11,12 @@ import { loadContext } from "../../src/node/context"
 import type { ComparePanel } from "../../src/web/anim/comparePanel"
 import { toCompareProps } from "../../src/web/anim/comparePanel"
 import type { DayPlayer } from "../../src/web/anim/dayPlayer"
+import type { ImpactPanel } from "../../src/web/anim/impactPanel"
 import type { Loop } from "../../src/web/anim/loop"
 import type { SweepPanel } from "../../src/web/anim/sweepPanel"
 import { watchCompare } from "../../src/web/design/organisms/watchCompare"
 import { watchDay } from "../../src/web/design/organisms/watchDay"
+import { watchImpact } from "../../src/web/design/organisms/watchImpact"
 import { watchSweep } from "../../src/web/design/organisms/watchSweep"
 import { defaultLiveState, LIVE_SEED, N_LIVE } from "../../src/web/liveState"
 import { repoRoot } from "../helpers"
@@ -27,6 +29,7 @@ declare global {
     L: Loop
     CP: ComparePanel
     SP: SweepPanel
+    IP: ImpactPanel
     LOG: string[]
     LIVE: LiveInputs
     CTX: ModelContext
@@ -77,6 +80,12 @@ export async function startPanel8(): Promise<Panel8> {
     watchSweep({
       variables: sweepVariables(ctx.ranges, ctx.weather),
       selected: "midcoat_dft_um",
+      state: "idle",
+    }) +
+    watchImpact({
+      variables: sweepVariables(ctx.ranges, ctx.weather)
+        .filter((v) => v.group === "design")
+        .map(({ key, label, unit }) => ({ key, label, unit })),
       state: "idle",
     })
   const fx = new BrowserFixture()
