@@ -14,7 +14,8 @@ export const ANIMATION_FAST: AnimationScale = { tier: "fast" }
 export const ANIMATION_PROOF: AnimationScale = { tier: "proof" }
 
 /** Inherited from plans 00 and 06 (frozen) and from the plan 07 spike (docs/spikes/plan-07.md). */
-export const T_PAGE_PX = 9000
+// owner decision 2026-12-03: 9 100 since two honesty lines joined the Limits list (see compareBrowser.ts)
+export const T_PAGE_PX = 9100
 export const T_SIZE_MIB = 8
 export const T_FRAME_MS = 20
 export const T_FRAME_THROTTLED_MS = 34
