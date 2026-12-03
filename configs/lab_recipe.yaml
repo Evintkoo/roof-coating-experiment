@@ -1,0 +1,198 @@
+# Constants of the lab pack (docs/lab/): converts the model's layer thicknesses and fractions into masses per coupon.
+# NOT model inputs: no model reads this file. Every entry: value, unit, status, source.
+# status vocabulary as configs/materials.yaml: literature | vendor | scenario.
+#   literature = supplier catalogue or reference value read in a search result (lot varies; replace with the CoA of the lot used)
+#   scenario   = an assumption of this pack; replace with the datasheet of the product actually bought (BLOCKED-11)
+# Searched 2026-12-03. Values were seen in search results; the supplier pages themselves were not opened.
+process:
+  area_cm2:
+    {
+      value: 100.0,
+      unit: cm2,
+      status: scenario,
+      source: "Blueprint section 7.1 L0: coupons 10 x 10 cm",
+    }
+  excess:
+    {
+      value: 1.30,
+      unit: factor,
+      status: scenario,
+      source: "30 % over the coupon need for brush and vessel losses; no source",
+    }
+  min_batch_sol_g:
+    {
+      value: 25.0,
+      unit: g,
+      status: scenario,
+      source: "smallest sol batch that can be weighed to about 0.1 percent on a 0.1 mg balance; no source",
+    }
+  min_batch_mid_g:
+    {
+      value: 50.0,
+      unit: g,
+      status: scenario,
+      source: "smallest midcoat batch that can be dispersed and stirred in a 100 mL vessel; no source",
+    }
+  sol_solids_primer:
+    {
+      value: 0.10,
+      unit: g oxide-equivalent per g sol,
+      status: scenario,
+      source: "dilute ethanolic sol so a few um dry can be built in 1-2 brush passes; first-pass assumption, tune in L1",
+    }
+  sol_solids_top:
+    {
+      value: 0.10,
+      unit: g oxide-equivalent per g sol,
+      status: scenario,
+      source: "same as primer; tune in L3",
+    }
+  water_ratio_r:
+    {
+      value: 3.0,
+      unit: mol H2O per mol Si-OR,
+      status: scenario,
+      source: "midpoint of the blueprint WP-A range 1-5 (configs/material_ranges.yaml sol_gel_water_ratio); the model has no sensitivity to it",
+    }
+  ph_target:
+    {
+      value: 4.25,
+      unit: pH,
+      status: scenario,
+      source: "midpoint of the blueprint range 3.5-5.0 (configs/material_ranges.yaml sol_gel_ph); apparent pH of the ethanol-water sol, measured",
+    }
+  film_density_primer:
+    {
+      value: 1.5,
+      unit: g/cm3,
+      status: scenario,
+      source: "assumed density of a cured GPTES/TEOS hybrid film; closes the mass balance dry mass = density x DFT x area; verify on a free film or a cross-section",
+    }
+  film_density_top:
+    {
+      value: 1.5,
+      unit: g/cm3,
+      status: scenario,
+      source: "assumed density of a cured TEOS/MTES film; same use as above",
+    }
+  pigment_slurry_solids:
+    {
+      value: 0.65,
+      unit: mass fraction,
+      status: scenario,
+      source: "pigment mass fraction of the dispersion step before the binder is added; tune to the dispersant datasheet",
+    }
+  dispersant_pct:
+    {
+      value: 1.0,
+      unit: "% active on pigment mass",
+      status: scenario,
+      source: "typical order of magnitude for a polyacrylate dispersant; NOT in the model; follow the datasheet of the product bought",
+    }
+  max_wet_per_coat_um:
+    {
+      value: 150.0,
+      unit: um,
+      status: scenario,
+      source: "wet film per brush or roller pass before sag; no source; sets the number of coats",
+    }
+  balance_resolution_g:
+    {
+      value: 0.0001,
+      unit: g,
+      status: scenario,
+      source: "resolution of a 0.1 mg analytical balance; the blueprint's 0.01 g balance is too coarse for the thin layers (see recipes.md)",
+    }
+materials:
+  rho_tio2:
+    {
+      value: 4.2,
+      unit: g/cm3,
+      status: literature,
+      source: "rutile pigment datasheets give 4.1-4.2: CPM Industries R-500 4.2, R-602 4.1; Kronos 2190 4.1 (ISO 787-10)",
+    }
+  rho_baso4:
+    {
+      value: 4.4,
+      unit: g/cm3,
+      status: literature,
+      source: "generic barium sulfate: NOAA CAMEO Chemicals 4.25-4.5; CAMEO wiki blanc fixe 4.36 g/mL; the Solvay grade value is behind a login, use the CoA",
+    }
+  rho_binder_solids:
+    {
+      value: 1.10,
+      unit: g/cm3,
+      status: scenario,
+      source: "assumed density of dry acrylic polymer; no source found; take it from the emulsion datasheet",
+    }
+  binder_emulsion_solids:
+    {
+      value: 0.50,
+      unit: mass fraction,
+      status: scenario,
+      source: "assumed. Search found acrylic roof-coating latexes at 55 % solids (Arkema ENCOR Flex 1361, BASF Acronal 4848); take the value from the datasheet of the emulsion bought",
+    }
+  m_gptes:
+    {
+      value: 278.42,
+      unit: g/mol,
+      status: literature,
+      source: "Sigma-Aldrich 50059, C12H26O5Si",
+    }
+  rho_gptes:
+    {
+      value: 1.004,
+      unit: g/mL,
+      status: literature,
+      source: "Sigma-Aldrich 50059, 20 C (lit.)",
+    }
+  m_teos:
+    {
+      value: 208.33,
+      unit: g/mol,
+      status: literature,
+      source: "Sigma-Aldrich 86578",
+    }
+  rho_teos:
+    {
+      value: 0.933,
+      unit: g/mL,
+      status: literature,
+      source: "Sigma-Aldrich 86578 and 131903, 20 C (lit.)",
+    }
+  m_mtes:
+    {
+      value: 178.30,
+      unit: g/mol,
+      status: literature,
+      source: "Sigma-Aldrich / Merck 818819, Acros / Thermo (CAS 2031-67-6)",
+    }
+  rho_mtes:
+    {
+      value: 0.895,
+      unit: g/mL,
+      status: literature,
+      source: "Sigma-Aldrich product comparison table 0.895 at 25 C; suppliers range 0.89-0.897",
+    }
+  m_h2o: { value: 18.015, unit: g/mol, status: literature, source: "standard" }
+  m_oxide_gptes:
+    {
+      value: 167.24,
+      unit: g/mol,
+      status: literature,
+      source: "arithmetic: fully condensed R-SiO1.5, R = glycidoxypropyl C6H11O2 (115.15) + SiO1.5 (52.09)",
+    }
+  m_oxide_teos:
+    {
+      value: 60.08,
+      unit: g/mol,
+      status: literature,
+      source: "arithmetic: SiO2",
+    }
+  m_oxide_mtes:
+    {
+      value: 67.12,
+      unit: g/mol,
+      status: literature,
+      source: "arithmetic: fully condensed CH3-SiO1.5 (15.04 + 52.09)",
+    }

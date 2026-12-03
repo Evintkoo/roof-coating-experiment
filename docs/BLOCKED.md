@@ -67,6 +67,7 @@ Items that cannot be completed digitally. Owner of every entry: Evint. Entries a
 - Reason: the plan 5 recipes and budget tables are in layer thicknesses, volume fractions and a relative cost index; converting them to masses per square metre (the lab recipe sheet) and to a price in currency needs sourced densities and binder solids for every ingredient, and vendor prices (see BLOCKED-4).
 - Owner: Evint
 - Unblock condition: a datasheet density and binder solids content for each ingredient (TiO2, BaSO4, binder, sol-gel precursors) are supplied; then the table column `cost_unit` can change from `relative` to `idr_per_m2` and the table must be rebuilt (the manifest hash guards stale tables).
+- Partly addressed 2026-12-03 for the lab: `docs/lab/` converts the three shortlisted recipes to masses per batch with `configs/lab_recipe.yaml`. Silane molar masses and densities and the TiO2 and BaSO4 densities are sourced (catalogue values, lot varies); the acrylic binder (solids, density) is still an assumption, and no price or `cost_unit` change was made, so this entry stays open.
 
 ## BLOCKED-12: Indonesian-language edition of the report
 
