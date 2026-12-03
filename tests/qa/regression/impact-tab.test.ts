@@ -1,5 +1,5 @@
 // Plan 10 Task 6 (H1, H8, H9, F9): the Impact tab on the real report page in Chrome. Moving the live slider marks the table stale,
-// the tab shows nine tornado rows, A and B pin and refuse the same variable, and switching the reading level re-shows the same
+// the tab shows nine tornado rows, A and B pin and refuse the same variable.
 // ranking from the same table without a new worker task.
 import { afterAll, beforeAll, expect, test } from "bun:test"
 import { type QaBrowser, startQa } from "../../support/qaPage"
@@ -63,38 +63,4 @@ test("pinningAAndBAndRefusingTheSameVariable", async () => {
   expect(await page.textContent('[data-anim="impact-message"]')).toContain(
     "must be different",
   )
-}, 300_000)
-
-test("levelToggleKeepsTheRankingAndStartsNoWorkerTask", async () => {
-  const page = await openImpact()
-  const before = await order(page)
-  const created = await page.evaluate(
-    () => window.__anim?.impactStats()?.created,
-  )
-  const hidden = (sel: string) =>
-    page.evaluate(
-      (s) =>
-        getComputedStyle(document.querySelector(s) as Element).display ===
-        "none",
-      sel,
-    )
-  expect(await hidden('[data-anim="impact-words"]')).toBe(false)
-  expect(await hidden(".tv-impact__figs")).toBe(true)
-  await page.click('[data-level-set="technical"]')
-  expect(
-    await page.evaluate(() => document.documentElement.dataset.level),
-  ).toBe("technical")
-  expect(await hidden('[data-anim="impact-words"]')).toBe(true)
-  expect(await hidden(".tv-impact__figs")).toBe(false)
-  expect(await order(page)).toEqual(before)
-  expect(await page.evaluate(() => window.__anim?.impactStats()?.created)).toBe(
-    created,
-  )
-  expect(await page.evaluate(() => window.__anim?.impact()?.state)).toBe(
-    "ready",
-  )
-  await page.click('[data-level-set="high"]')
-  expect(
-    await page.evaluate(() => document.documentElement.dataset.level),
-  ).toBe("high")
 }, 300_000)

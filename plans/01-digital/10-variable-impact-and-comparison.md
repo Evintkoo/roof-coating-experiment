@@ -4,7 +4,7 @@ Part 1 is the plan; Part 2 is the test specification (stubs, at the end). Builds
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** ✅ DONE for its hypotheses, 2026-12-03 (`docs/proofs/plan-10.md`). Landed: the pure core, `levelToggle`, `impactState`, `impactChart`, `watchImpact`, `impactPanel`, the Impact tab, sheets R42 to R44, Chrome tests, `T_js_kib_impact` 35 KiB and `T_impact_ms` 1000 frozen. The table runs one uncertainty draw per point (`IMPACT_DRAWS`), because it reads nominal outcomes only. Residual full-gate items (a page-height failure that predates this plan, a load-induced timeout, a clean quiet-machine run) are in plan 11.
+**Status:** ✅ DONE, 2026-12-03 (`docs/proofs/plan-10.md`): the Impact tab (tornado, nine-curve fan, A/B, control gap, plain sentences), the pure core, `T_impact_ms` 1000 and `T_js_kib_impact` 35 frozen. The High level / Technical toggle was dropped by the owner; both layers always show.
 
 **Goal:** For the recipe in the live simulator, measure how much each of the nine ingredient variables moves each output, turn that into a small set of named parameters, animate all nine effects on one shared axis, and let the reader select an output, one variable, a second variable or a control (C0, C1) to compare against, in either a **high-level** or a **technical** reading level chosen by a toggle.
 

@@ -83,7 +83,7 @@ export function watchImpact(p: WatchImpactProps): string {
       `<p class="tv-watchimpact__status" role="status" aria-live="polite" data-anim="impact-status">${esc(IMPACT_STATE_WORDS[state])}</p>` +
       `<p class="tv-watchimpact__message" role="alert" data-anim="impact-message" hidden></p>` +
       `<div class="tv-watchimpact__stage"><div class="tv-watchimpact__tornado" data-anim="impact-tornado"></div><div class="tv-watchimpact__fan" data-anim="impact-fan"></div></div>` +
-      `<div class="tv-watchimpact__words" data-anim="impact-words" data-level-only="high"></div>` +
+      `<div class="tv-watchimpact__words" data-anim="impact-words"></div>` +
       `<p class="tv-watchimpact__readout" data-anim="impact-readout"></p><p class="tv-watchimpact__gap" data-anim="impact-gap"></p>` +
       `<p class="page-hint">${esc(IMPACT_NOTE)}</p>`,
   )

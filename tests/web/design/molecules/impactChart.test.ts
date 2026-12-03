@@ -66,7 +66,6 @@ test("tornadoHasNineButtonRowsWithTargetsAndSources", async () => {
   expect(btns.every((b) => b.attrs["aria-pressed"] === "false")).toBe(true)
   expect(btns.every((b) => b.attrs.type === "button")).toBe(true)
   expect(html).toContain("impact:t_max_c:v3")
-  expect(html).toContain('data-level-only="technical"')
   expect(html).toContain("Model output, not a measurement")
 })
 

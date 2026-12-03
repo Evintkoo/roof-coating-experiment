@@ -128,7 +128,7 @@ export function impactTornado(p: {
             "aria-pressed": r.pinned !== null,
             "data-state": r.unavailable ? "unavailable" : "ready",
           },
-          `<span class="tv-impact__name">${esc(r.label)}${pin}</span>${bar}<span class="tv-impact__word">${esc(words)}</span><span class="tv-impact__figs" data-level-only="technical">${esc(figs)}</span>`,
+          `<span class="tv-impact__name">${esc(r.label)}${pin}</span>${bar}<span class="tv-impact__word">${esc(words)}</span><span class="tv-impact__figs">${esc(figs)}</span>`,
         ),
       )
     })

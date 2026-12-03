@@ -74,7 +74,6 @@ test("messageIsAnAlertAndHighLevelWordsAreMarked", () => {
   expect(html).toMatch(
     /data-anim="impact-message"[^>]*role="alert"|role="alert"[^>]*data-anim="impact-message"/,
   )
-  expect(html).toContain('data-level-only="high"')
 })
 
 test("badStateOrNoVariablesIsABuildError", () => {
