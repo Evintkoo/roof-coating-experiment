@@ -4,7 +4,6 @@ import {
   reportDocument,
 } from "../../../../src/web/design/templates/reportPage"
 import { THEME_INIT_SCRIPT } from "../../../../src/web/design/theme"
-import { LEVEL_INIT_SCRIPT } from "../../../../src/web/levelToggle"
 import { elementsOf, expectBuildError } from "../../../support/designComponents"
 
 const S = [
@@ -50,16 +49,9 @@ test("documentCarriesTheCoreHashTheTitleAndTheScriptsInOrder", () => {
     (m) => m[1],
   )
   // the theme script is first, in <head>, so the stored theme is applied before the first paint
-  expect(blocks).toEqual([
-    `${THEME_INIT_SCRIPT}${LEVEL_INIT_SCRIPT}`,
-    "data",
-    "plotly",
-    "main",
-  ])
+  expect(blocks).toEqual([THEME_INIT_SCRIPT, "data", "plotly", "main"])
   expect(html.indexOf(THEME_INIT_SCRIPT)).toBeLessThan(html.indexOf("<style>"))
-  expect(html).toContain(
-    '<html lang="en" data-theme="light" data-level="high">',
-  )
+  expect(html).toContain('<html lang="en" data-theme="light">')
   expect(
     reportDocument({
       title: "t",
