@@ -211,3 +211,17 @@ test("physicsJsStaysUnderTheFrozenDeltaH17", async () => {
   expect(after - before).toBeLessThan(T_JS09_DELTA_KIB)
   expect(after - before).toBeGreaterThan(10) // the entry really pulls the new code in
 })
+
+// Plan 10 NFR-3 (T_js_kib_impact): what the Impact panel and the reading level toggle add to the animation JS. FROZEN once, measured on
+// 2026-12-03: delta 32.0 KiB unminified (18.7 KiB minified), total with plans 07 to 09 200.8 KiB unminified (112.2 minified). The plan set no
+// number in advance, so this pins the measured delta (with 3 KiB of room) to stop it growing; it is never edited afterwards.
+const T_JS10_DELTA_KIB = 35
+test("impactJsStaysUnderTheFrozenDeltaNFR3", async () => {
+  const before = await bundleKib("sizeEntry09.ts")
+  const after = await bundleKib("sizeEntry10.ts")
+  console.log(
+    `animation JS: with plan 09 ${before.toFixed(1)} KiB, with plan 10 ${after.toFixed(1)} KiB, delta ${(after - before).toFixed(1)} KiB (frozen ${T_JS10_DELTA_KIB})`,
+  )
+  expect(after - before).toBeLessThan(T_JS10_DELTA_KIB)
+  expect(after - before).toBeGreaterThan(10)
+})
