@@ -128,3 +128,9 @@ Items that cannot be completed digitally. Owner of every entry: Evint. Entries a
 - Reason: the rays are deterministic quotas of the model's band fractions (UV, visible, near infrared) and move on a fixed schedule; they are not photon trajectories and not Mie angular scattering, which the models do not compute. The panel says "Rays show fractions, not photons".
 - Owner: Evint
 - Unblock condition: a decision that a stochastic or angular scattering model is wanted, with its own plan and validation data.
+
+## BLOCKED-22: Impact tab update speed (plan 10 H7) not measured on a quiet machine
+
+- Reason: the Impact table is 9 variables x 43 model runs x 32 draws. Under a machine load of 80 to 210 on 10 cores it takes a median of about 10 s; the plan's target is about 1 s (`T_impact_ms`). No quiet measurement exists, so the threshold is not frozen and H7 is not proven. The cost may be too high even when quiet: if so the fix is fewer draws for the table (a plan decision), not a code defect.
+- Owner: Evint
+- Unblock condition: run `tests/web/anim/impactPanel.test.ts` timing (median of 9 `compute()` calls) once with load at most 5, freeze `T_impact_ms` from it in `plans/01-digital/10-variable-impact-and-comparison.md` and `docs/proofs/plan-10.md`, and either confirm H7 or decide the draw count.
