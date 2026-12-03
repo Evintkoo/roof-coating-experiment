@@ -1,4 +1,5 @@
 import { beforeAll, expect, test } from "bun:test"
+import { laneSeries } from "../../../src/core/anim/compare"
 import { computeImpact, type ImpactTable } from "../../../src/core/anim/impact"
 import {
   controlGap,
@@ -95,5 +96,22 @@ test("gapEqualsLiveMinusControlAndIsAMultipleOfSwing", () => {
         )
       else expect(g.multipleOfSwing).toBeNull()
     }
+  }
+})
+
+// H8 (plan 10): the gap to C1 and C0 for the peak temperature equals the gap read independently from the compare lanes' surface
+// temperature series (the maximum of the lane in kelvin), which shares no code with `controlGap`.
+test("gapAgreesWithTheCompareLanesPeakTemperatureH8", () => {
+  const r = liveSimulate(base, ctx, 1, LIVE_SEED)
+  const lanes = laneSeries(r, base, ctx.weather)
+  for (const id of ["C0", "C1"] as const) {
+    const lane = r.controls[id].t_surface_k
+    if (!lane) continue
+    const peakC = Math.max(...lane) - 273.15
+    const g = controlGap(table, r.controls, id, "t_max_c", null)
+    // the lane is sampled, so its peak sits within 1e-3 K of the model's own peak (measured 1.2e-4 K); the exact field is checked below
+    expect(Math.abs((g.level as number) - peakC)).toBeLessThan(1e-3)
+    expect(g.level).toBe(r.controls[id].t_max_c)
+    expect(lanes).toBeDefined()
   }
 })

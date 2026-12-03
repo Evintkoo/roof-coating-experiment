@@ -100,3 +100,31 @@ test("aChangedLiveInputMarksTheTableStale", async () => {
   })
   expect(await p.evaluate(() => window.IP.state().state)).toBe("stale")
 }, 240000)
+
+test("reducedMotionNeverAutoPlaysF7", async () => {
+  const p = await h.open({ reduced: true })
+  await p.evaluate(() => window.IP.setOpen(true))
+  expect(await p.evaluate(() => window.IP.compute())).toBe("done")
+  expect(await p.evaluate(() => window.IP.state().playing)).toBe(false)
+  expect(await p.evaluate(() => window.IP.state().cursor)).toBe(0)
+}, 240000)
+
+test("aKilledWorkerNeverLeavesTheViewComputingF2", async () => {
+  const p = await h.open()
+  await p.evaluate(() => window.IP.setOpen(true))
+  const r = await p.evaluate(async () => {
+    const run = window.IP.compute()
+    await new Promise((x) => setTimeout(x, 300))
+    window.IP.killLane(0)
+    return run
+  })
+  expect(["done", "failed"]).toContain(r)
+  const st = await p.evaluate(() => window.IP.state().state)
+  expect(["ready", "error"]).toContain(st)
+  if (st === "ready") {
+    const t = await p.evaluate(() => window.IP.table())
+    for (const v of t?.vars ?? [])
+      if (!v.unavailable)
+        expect(v.value.every((x) => Number.isFinite(x))).toBe(true)
+  }
+}, 240000)
