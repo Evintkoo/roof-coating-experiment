@@ -25,7 +25,9 @@ export const PHYSICS_PROOF: PhysicsScale = {
 }
 
 /** Inherited and frozen (plans 00, 06, 07, 08 and the plan 09 spike, docs/spikes/plan-09.md). */
-const T_PAGE_PX = 9000
+// OWNER DECISION 2026-12-03 (plan 11, Q1): the closed page is 9 032 px since two honesty lines joined the Limits list (see compareBrowser.ts).
+const T_PAGE_PX = 9100
+const AMENDED_BASELINE_PX = 9032
 const T_SIZE_MIB = 8
 const T_LIVE_MS = 100
 const T_OPEN09_PX = 900
@@ -114,7 +116,7 @@ export function physicsBrowserSuite(S: PhysicsScale): void {
     console.log(
       `closed page height at 1280: ${closed} px (plan 08 baseline ${BASELINE_PX}, T_page_px ${T_PAGE_PX}); file ${mib.toFixed(2)} MiB`,
     )
-    expect(closed).toBeLessThanOrEqual(BASELINE_PX) // T_delta_px 0
+    expect(closed).toBeLessThanOrEqual(AMENDED_BASELINE_PX) // T_delta_px 0 against the amended baseline
     expect(closed).toBeLessThanOrEqual(T_PAGE_PX)
     expect(mib).toBeLessThanOrEqual(T_SIZE_MIB)
     await openPhysics(page)

@@ -265,7 +265,7 @@ test("noForbiddenPhrasesAndAllPredictionsHaveIntervals", async () => {
       expect(
         /\[-?[\d.]+, -?[\d.]+\]/.test(l) ||
           l.includes("nominal only (no interval)") ||
-          l.includes("no spread under the sampled parameters"),
+          l.includes("no spread modelled"),
       ).toBe(true)
       if (/corrosion|delamination|cost|water-repellence|contact angle/i.test(l))
         expect(l).toContain("PROXY")
@@ -337,7 +337,7 @@ test("zeroWidthIntervalSaysNoSpreadInsteadOfLookingCertain", () => {
   // Regression: SP-046's card printed "0.612 [0.612, 0.612]", which reads as a measured certainty.
   // An interval that is empty at the printed precision is the model saying the sampled parameters do not move the index.
   const z = ival(0.6119, 0.6119, 0.6119)
-  expect(z).toBe("0.612, no spread under the sampled parameters")
+  expect(z).toBe("0.612, no spread modelled")
   expect(z).not.toContain("[")
   // a real interval is untouched, and so is a narrow one that differs at the printed precision
   expect(ival(0.178, 0.173, 0.193)).toBe("0.178 [0.173, 0.193]")
