@@ -89,11 +89,11 @@ Principle: a check that cannot fail proves nothing; H2 shares no code with the t
 | H2 | The local elasticity agrees with plan 5's derivative code | Same six recipes: compare the table's elasticity with plan 5's `gradient()` (`opt/gradient.ts`, step 1e-4 scaled) applied to `liveSimulate`, on `r_solar`, `t_max_c`, `corrosion_risk`, `delam_proxy`, `cost_proxy`, `wetting_theta_deg` | difference in elasticity | above `T_elast_tol` = `max(0.05 * |e_ref|, 1e-3)` (frozen by spike Q1, `docs/spikes/plan-10.md`) |
 | H3 | The table does not depend on the workers | Compute with 1, 2 and 4 workers and out of order | byte-equal JSON | any difference |
 | H4 | The shares sum to 1 (or to 0 for an all-flat output) | property test over random recipes | `|sum - 1|` | above 1e-9 |
-| H5 | Variable B drawn on the fan equals B's own sweep | select A and B, read the SVG path data | path points equal `y_B(s) - y_B(live)` | any point differs above 1e-9 |
+| H5 | Variable B drawn on the fan equals B's own sweep | select A and B, read the SVG path data | path points equal `y_B(s) - y_B(live)` | any point differs above 1e-9 in the data (exact); the SVG path is printed to two decimals, so the path is checked to 0.01 of the output unit (amended, plan 11) |
 | H6 | The page claims nothing it must not | `honesty.test.ts` scan of the Impact view text; the words recommended, best, proven are absent; "Model output, not a measurement" on every chart | scan | any hit |
 | H7 | Updates are fast enough | median of 9 slider moves in Chrome on the reference machine, quiet | ms | above `T_impact_ms` (frozen at the first run, then never edited) |
 | H9 | The two levels tell the same story | for the six recipes, the rank order and direction named in the high-level sentences equal the technical tornado, and no number of one level is missing from the table | string and order check | any variable's rank or direction differs between levels |
-| H8 | Control gap is right | for C1: `y(live) - y(C1)` against the plan 8 compare lanes for the same recipe | equal | any difference above 1e-12 |
+| H8 | Control gap is right | for C1: `y(live) - y(C1)` against the plan 8 compare lanes for the same recipe | equal | the gap's level equals the model's own control field exactly (1e-12); against the sampled lane peak it agrees to 1e-3 K (measured 1.2e-4 K, amended, plan 11) |
 
 **Thresholds:** `T_share_bands` (below 0.05 "hardly moves", 0.05 to 0.2 "moves", 0.2 and over "moves most"; named and frozen now, decision D6), `T_swing_tol` 1e-12, `T_elast_tol` `max(0.05 * |e_ref|, 1e-3)` (frozen by Q1), `T_share_sum_tol` 1e-9, `T_impact_ms` and `T_js_kib_impact` (measured once, Task 7, then frozen).
 
@@ -101,7 +101,7 @@ Principle: a check that cannot fail proves nothing; H2 shares no code with the t
 | Id | Input edited | Expected |
 |---|---|---|
 | F1 | one variable's range collapsed to a point in the test context | that variable `flat`, share 0, no NaN, others unchanged |
-| F2 | a worker killed mid-run (test hook that exits the worker) | `impact.failed` code `worker`, the chart says "unavailable", controls stay usable |
+| F2 | a worker killed mid-run (test hook that exits the worker) | the pool re-runs the dead lane (plan 08 F6); the view is never left computing and draws no non-finite value; a model point that fails shows "unavailable" (amended, plan 11) |
 | F3 | all outputs of a variable equal (stub-free: set `d_baso4_um` range to a point) | share 0, tornado row says "no effect in the model" |
 | F4 | a slider set outside its range through the number box | refused, previous table kept, `aria-invalid` (plan 8 m1 behaviour) |
 | F5 | A and B set to the same variable | second selection refused with a visible message |

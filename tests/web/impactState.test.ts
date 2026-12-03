@@ -134,3 +134,35 @@ test("fanPathInvertsToTheVariablesOwnSweepH5", async () => {
     )
   }
 })
+
+// F-E1 (plan 11): the H5 check can fail. The same path checked against data shifted by 10 times the tolerance must be refused.
+test("injectedErrorFailsTheCheckFE1", async () => {
+  const { impactFan } = await import(
+    "../../src/web/design/molecules/impactChart"
+  )
+  const o = "t_max_c" as const
+  const curves = toCurves(table, o, initialSelection())
+  const html = impactFan({
+    curves,
+    cursor: 0,
+    control: null,
+    unit: "K",
+    title: "t",
+    output: o,
+    proxy: false,
+  })
+  const ymin = Number(html.match(/data-ymin="([^"]+)"/)?.[1])
+  const ymax = Number(html.match(/data-ymax="([^"]+)"/)?.[1])
+  const c = curves[0] as (typeof curves)[number]
+  const d = html.match(new RegExp(`data-var="${c.key}" d="([^"]+)"`))?.[1] ?? ""
+  const ys = [...d.matchAll(/[ML][\d.-]+ ([\d.-]+)/g)].map((m) => Number(m[1]))
+  const err = (shift: number): number =>
+    Math.max(
+      ...ys.map((py, i) => {
+        const back = ymin + (1 - (py - 22) / (200 - 22 - 34)) * (ymax - ymin)
+        return Math.abs(back - ((c.dy[i] as number) + shift))
+      }),
+    )
+  expect(err(0)).toBeLessThan(0.01)
+  expect(err(0.1)).toBeGreaterThan(0.01)
+})

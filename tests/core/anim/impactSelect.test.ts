@@ -115,3 +115,14 @@ test("gapAgreesWithTheCompareLanesPeakTemperatureH8", () => {
     expect(lanes).toBeDefined()
   }
 })
+
+// F-E2 (plan 11): the H8 lane check can fail. A lane shifted by 10 times the tolerance (1e-2 K) must be refused.
+test("injectedLaneShiftFailsTheCheckFE2", () => {
+  const r = liveSimulate(base, ctx, 1, LIVE_SEED)
+  const lane = r.controls.C0.t_surface_k as Float64Array
+  const peakC = Math.max(...lane) - 273.15
+  const level = controlGap(table, r.controls, "C0", "t_max_c", null)
+    .level as number
+  expect(Math.abs(level - peakC)).toBeLessThan(1e-3)
+  expect(Math.abs(level - (peakC + 1e-2))).toBeGreaterThan(1e-3)
+})
