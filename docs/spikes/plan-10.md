@@ -1,0 +1,9 @@
+# Plan 10 spike: elasticity from the 41-point sweep (Task 2), 2026-12-03
+
+Method: default live recipe, the nine ingredient variables, six outputs. Reference: plan 5's `gradient()` (`src/core/opt/gradient.ts`, step 1e-4 in scaled coordinates, central difference) applied to `liveSimulate` itself, as elasticity `d ln y / d ln x`. Candidate: the three-point derivative on the sweep grid around the live value (second-order formula for uneven spacing, because the live value replaces one grid point). One live scenario, nominal only. Script run from the session scratchpad; machine under load, timings are not measurements (about 3 s for both grids).
+
+**Q1: does the grid reproduce plan 5's derivative, and within what tolerance?** Yes. Worst relative difference per output at 41 points: r_solar 0.045, t_max_c 0.045, corrosion_risk 0.0049, delam_proxy 0, cost_proxy 0, wetting_theta_deg 0. The worst case is the TiO2 grade (elasticity 0.0143 against 0.0150, absolute 7e-4): the curve is curved there, the formula was not the cause (the uneven-spacing formula gave identical numbers). At 81 points the worst is 0.016. Frozen: `T_elast_tol` = a difference of at most `max(0.05 * |e_ref|, 1e-3)` in elasticity units, at 41 points.
+
+**Q2: is 41 points enough to place an interior extremum?** Not measured here (no recipe in the default live state has an interior extremum in the sampled outputs). Decision: `extremum_at` is the grid position refined by a parabola through the three points around it, reported as a fraction of the range, and the page states a resolution of 2.5 percent of the range (1/40). A unit test pins the refinement on an analytic parabola.
+
+**Note on H2:** plan 5's own elasticity columns (`refine_recipes.csv`) average the objectives over nine weather scenarios, while the sweep uses the one live scenario, so they are not the same quantity and are not the comparison. The comparison above uses plan 5's derivative code on the live model.

@@ -86,7 +86,7 @@ Principle: a check that cannot fail proves nothing; H2 shares no code with the t
 | Id | Hypothesis | Experiment | Deciding observable | Falsified if |
 |---|---|---|---|---|
 | H1 | The table's swing is the sweep's | For the three shortlisted recipes and 3 random recipes, build the table and run `sweepChunk` by hand for each variable | `swing == y[40] - y[0]` | any difference above `T_swing_tol` = 1e-12 |
-| H2 | The local elasticity agrees with plan 5's | Same six recipes: compare table elasticity with the plan 5 central-difference elasticity (`opt/gradient.ts`, scaled coordinates) on `r_solar`, `t_max_c`, `corrosion_risk`, `delam_proxy`, `cost_proxy` | relative difference | above `T_elast_tol` = 1e-2 where the plan 5 value is not within 1e-9 of 0 (the curve step differs from the plan 5 step; the tolerance is set by a spike in Task 2, Q1, and frozen) |
+| H2 | The local elasticity agrees with plan 5's derivative code | Same six recipes: compare the table's elasticity with plan 5's `gradient()` (`opt/gradient.ts`, step 1e-4 scaled) applied to `liveSimulate`, on `r_solar`, `t_max_c`, `corrosion_risk`, `delam_proxy`, `cost_proxy`, `wetting_theta_deg` | difference in elasticity | above `T_elast_tol` = `max(0.05 * |e_ref|, 1e-3)` (frozen by spike Q1, `docs/spikes/plan-10.md`) |
 | H3 | The table does not depend on the workers | Compute with 1, 2 and 4 workers and out of order | byte-equal JSON | any difference |
 | H4 | The shares sum to 1 (or to 0 for an all-flat output) | property test over random recipes | `|sum - 1|` | above 1e-9 |
 | H5 | Variable B drawn on the fan equals B's own sweep | select A and B, read the SVG path data | path points equal `y_B(s) - y_B(live)` | any point differs above 1e-9 |
@@ -95,7 +95,7 @@ Principle: a check that cannot fail proves nothing; H2 shares no code with the t
 | H9 | The two levels tell the same story | for the six recipes, the rank order and direction named in the high-level sentences equal the technical tornado, and no number of one level is missing from the table | string and order check | any variable's rank or direction differs between levels |
 | H8 | Control gap is right | for C1: `y(live) - y(C1)` against the plan 8 compare lanes for the same recipe | equal | any difference above 1e-12 |
 
-**Thresholds:** `T_share_bands` (below 0.05 "hardly moves", 0.05 to 0.2 "moves", 0.2 and over "moves most"; named and frozen now, decision D6), `T_swing_tol` 1e-12, `T_elast_tol` 1e-2 (frozen after Q1), `T_share_sum_tol` 1e-9, `T_impact_ms` and `T_js_kib_impact` (measured once, Task 7, then frozen).
+**Thresholds:** `T_share_bands` (below 0.05 "hardly moves", 0.05 to 0.2 "moves", 0.2 and over "moves most"; named and frozen now, decision D6), `T_swing_tol` 1e-12, `T_elast_tol` `max(0.05 * |e_ref|, 1e-3)` (frozen by Q1), `T_share_sum_tol` 1e-9, `T_impact_ms` and `T_js_kib_impact` (measured once, Task 7, then frozen).
 
 **Fault-injection matrix** (edit exactly one input, expect a named phase, status and exit code):
 | Id | Input edited | Expected |
