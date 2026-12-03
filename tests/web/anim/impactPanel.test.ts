@@ -21,7 +21,7 @@ test("tableEqualsTheDirectComputationAndShowsNineRows", async () => {
   const vars = sweepVariables(h.ctx.ranges, h.ctx.weather).filter(
     (v) => v.group === "design",
   )
-  const direct = computeImpact(h.ctx, h.live, vars, N_LIVE, LIVE_SEED)
+  const direct = computeImpact(h.ctx, h.live, vars, 32, LIVE_SEED)
   expect(got?.vars.length).toBe(9)
   for (const [i, v] of direct.vars.entries()) {
     const g = got?.vars[i]
@@ -127,4 +127,43 @@ test("aKilledWorkerNeverLeavesTheViewComputingF2", async () => {
       if (!v.unavailable)
         expect(v.value.every((x) => Number.isFinite(x))).toBe(true)
   }
+}, 240000)
+
+// H3 (plan 10): the table does not depend on the number of workers: 1, 2 and 4 workers give byte-equal JSON.
+test("tableIsByteEqualWithOneTwoAndFourWorkersH3", async () => {
+  const json: string[] = []
+  for (const n of [1, 2, 4]) {
+    const p = await h.open({ impactWorkers: n })
+    await p.evaluate(() => window.IP.setOpen(true))
+    expect(await p.evaluate(() => window.IP.compute())).toBe("done")
+    expect(await p.evaluate(() => window.IP.poolStats()?.created)).toBe(n)
+    json.push(await p.evaluate(() => JSON.stringify(window.IP.table())))
+    await p.close()
+  }
+  expect(json[1]).toBe(json[0] as string)
+  expect(json[2]).toBe(json[0] as string)
+}, 900000)
+
+// H7 / NFR-1 (plan 10): a table update takes at most T_impact_ms, the median of 9 recomputes in Chrome on the real pool. FROZEN once on
+// 2026-12-03 from the plan's own target ("about 1 s", `plans/01-digital/10-...md` section "What the operator does"); the first real run
+// measured a median of 231 ms (runs 222 to 298 ms) at machine load 70 on 10 cores, so a quiet machine is at least as fast.
+const T_IMPACT_MS = 1000
+test("tableUpdateMedianStaysUnderTheFrozenTimeH7", async () => {
+  const p = await h.open()
+  await p.evaluate(() => window.IP.setOpen(true))
+  await p.evaluate(() => window.IP.compute()) // the pool starts here, outside the timing
+  const ms: number[] = []
+  for (let i = 0; i < 9; i++)
+    ms.push(
+      await p.evaluate(async () => {
+        const a = performance.now()
+        await window.IP.compute()
+        return performance.now() - a
+      }),
+    )
+  ms.sort((a, b) => a - b)
+  console.log(
+    `impact table update: median ${ms[4]?.toFixed(0)} ms (min ${ms[0]?.toFixed(0)}, max ${ms[8]?.toFixed(0)}), frozen ${T_IMPACT_MS}`,
+  )
+  expect(ms[4] as number).toBeLessThan(T_IMPACT_MS)
 }, 240000)

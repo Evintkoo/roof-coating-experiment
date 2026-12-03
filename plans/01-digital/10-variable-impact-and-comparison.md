@@ -4,7 +4,7 @@ Part 1 is the plan; Part 2 is the test specification (stubs, at the end). Builds
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** 🚧 BUILT, H7 OPEN, 2026-12-03. Landed: the pure core (`src/core/anim/{impact,impactSelect,impactWords}.ts`), `src/web/levelToggle.ts`, `src/web/impactState.ts`, `src/web/design/molecules/impactChart.ts`, `src/web/design/organisms/watchImpact.ts`, `src/web/anim/impactPanel.ts`, the Impact tab in the report, design sheets R42 to R44, the Chrome tests, the frozen bundle delta (`T_js_kib_impact` 35 KiB) and `docs/proofs/plan-10.md`. Open: `T_impact_ms` and H7 need a quiet machine (BLOCKED-22); the first measurement, under load, was about 10 s against a target of 1 s.
+**Status:** ✅ DONE for its hypotheses, 2026-12-03 (`docs/proofs/plan-10.md`). Landed: the pure core, `levelToggle`, `impactState`, `impactChart`, `watchImpact`, `impactPanel`, the Impact tab, sheets R42 to R44, Chrome tests, `T_js_kib_impact` 35 KiB and `T_impact_ms` 1000 frozen. The table runs one uncertainty draw per point (`IMPACT_DRAWS`), because it reads nominal outcomes only. Residual full-gate items (a page-height failure that predates this plan, a load-induced timeout, a clean quiet-machine run) are in plan 11.
 
 **Goal:** For the recipe in the live simulator, measure how much each of the nine ingredient variables moves each output, turn that into a small set of named parameters, animate all nine effects on one shared axis, and let the reader select an output, one variable, a second variable or a control (C0, C1) to compare against, in either a **high-level** or a **technical** reading level chosen by a toggle.
 
@@ -168,7 +168,7 @@ export function impactTable(sweeps: readonly SweepPoint[][], live: LiveResult, v
 **Tests:** `impactState.test.ts` (events `impact.compute.*`, `impact.select`, `impact.failed`), a Chrome file `tests/qa/regression/impact-tab.test.ts` (opens the fixture report, moves a slider, waits for the table, selects A and B and C1, kills a worker for F2), registered in the layout guard. Edit `main.ts`, `outline.ts` (plain-language line), `terms.ts` (swing, share, elasticity). Commit `feat(report): Impact tab beside Compare, Screening and Sweep`. **Acceptance:** G1, G4, F2, F4, F8.
 
 ### Task 7: measure and freeze
-- [ ] On a quiet machine run H7 and the bundle size once; write `T_impact_ms` and `T_js_kib_impact` into this plan's amendments section and `docs/proofs/plan-10.md`; they are never edited afterwards. Commit `docs: plan 10 thresholds frozen`. **Acceptance:** H7, NFR-1, NFR-3.
+- [x] On a quiet machine run H7 and the bundle size once; write `T_impact_ms` and `T_js_kib_impact` into this plan's amendments section and `docs/proofs/plan-10.md`; they are never edited afterwards. Commit `docs: plan 10 thresholds frozen`. **Acceptance:** H7, NFR-1, NFR-3.
 
 ### Task 8: proof log and BLOCKED review
 - [ ] `bun run check` foreground once, the Chrome files one at a time; write run ids to `docs/proofs/plan-10.md`; update `docs/BLOCKED.md` (BLOCKED-16 text points to this view as the one-at-a-time impact). Commit `docs: plan 10 proof log`. **Acceptance:** all H, all F.

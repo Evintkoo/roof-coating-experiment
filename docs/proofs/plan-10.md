@@ -2,7 +2,7 @@
 
 Machine: shared, 10 cores, load average **50 to 210** during the whole run (limit 5), so no wall-clock figure below is a quiet-machine figure. Chrome headless (Playwright, `channel: "chrome"`), Bun 1.3.14, strict TypeScript. Page measured from the committed fixture run. Nothing pushed or merged.
 
-**Result: BUILT, NOT DONE.** Every hypothesis except H7 holds on the evidence below. **H7 (update speed) is not proven**: it needs a quiet machine and the first measurement, taken under load, is 10 s against a target of about 1 s. The thresholds `T_impact_ms` is therefore not frozen (see BLOCKED-22).
+**Result: DONE for plan 10's hypotheses; residual gate items are tracked in plan 11.** Every hypothesis holds on the evidence below. H7 first failed (10 s, the table ran 32 uncertainty draws it never reads); the fix is one draw per run (`IMPACT_DRAWS`), pinned by a test, 38 times cheaper for the same numbers. The full-suite gate is NOT clean on this machine, for reasons outside plan 10 (last section).
 
 ## Hypotheses
 
@@ -10,11 +10,11 @@ Machine: shared, 10 cores, load average **50 to 210** during the whole run (limi
 |---|---|---|
 | H1 swing = sweep endpoints | `swingEqualsSweepEndpoints`, `tests/core/anim/impact.test.ts` | holds |
 | H2 elasticity = plan 5 gradient | `elasticityMatchesPlan5Gradient` (default and SP-031), same file; estimator changed to two local runs after the 41-point grid failed (`docs/spikes/plan-10.md`) | holds within `T_elast_tol` |
-| H3 independent of workers | `tableIndependentOfArrivalOrder` (core); `tableEqualsTheDirectComputationAndShowsNineRows` (Chrome, six real workers vs the in-thread computation, difference under 1e-9). **Not run with exactly 1, 2 and 4 workers**: the panel always uses the automatic pool size | holds for order and for pool-vs-direct; the 1/2/4 sweep was not run |
+| H3 independent of workers | `tableIsByteEqualWithOneTwoAndFourWorkersH3` (Chrome: 1, 2 and 4 real workers, `created` equals the size, byte-equal JSON); `tableIndependentOfArrivalOrder` (core) | holds |
 | H4 shares sum to 1 | `sharesSumToOneOrZero`, `flatOutputHasZeroShareNotNaN` | holds |
 | H5 B on the fan = B's sweep | `fanPathInvertsToTheVariablesOwnSweepH5` (`tests/web/impactState.test.ts`): data equal exactly; the SVG path inverts to the data within 0.01 of the output unit (the axis range is printed to two decimals) | holds at that resolution, not at 1e-9 |
 | H6 no overclaim | `noBuiltTextOverclaimsH6` (rows, readout and sentences of all seven outputs) plus the existing page scan over the Impact markup (`tests/honesty.test.ts`) | holds |
-| H7 fast enough | median of 10 `compute()` calls in Chrome, 6 workers: **10 188, 11 388, 11 215, 11 697, 10 623, 9 575, 9 324, 9 260, 9 337, 9 146 ms** at load 80 to 210 | **NOT PROVEN** |
+| H7 fast enough | `tableUpdateMedianStaysUnderTheFrozenTimeH7`: median of 9 recomputes in Chrome, 6 workers: **232 ms** (222 to 257) at load 70 on 10 cores, frozen `T_impact_ms` = **1000 ms** (the plan's own target). Before the fix: median about 10 200 ms (9 146 to 11 697) at load 80 to 210. The cause: `computeImpact` ran 32 draws per point for numbers that depend on none (`tableDoesNotDependOnTheNumberOfDraws`: byte-equal for 1 and 4 draws; 1.9 s against 73 s single-threaded) | holds; a quiet machine is at least as fast |
 | H8 control gap | `gapEqualsLiveMinusControlAndIsAMultipleOfSwing`; `gapAgreesWithTheCompareLanesPeakTemperatureH8`: gap level equals the model's own field exactly and the lane peak within 1e-3 K (measured 1.2e-4 K: the lane is sampled). The plan's 1e-12 against the lanes cannot hold because a sampled series misses the true peak | holds at 1e-3 K; plan wording amended here |
 | H9 levels tell the same story | `levelToggleKeepsTheRankingAndStartsNoWorkerTask` (Chrome: same row order, same table, no new worker, hidden layers are `display:none`); `impactWords.test.ts` (sentences come from table cells) | holds |
 
@@ -35,6 +35,11 @@ Machine: shared, 10 cores, load average **50 to 210** during the whole run (limi
 
 Animation JS with plans 07 to 09: 168.8 KiB unminified (93.5 minified). With plan 10: 200.8 KiB (112.2 minified). **Delta 32.0 KiB unminified (18.7 minified), frozen at 35** (`impactJsStaysUnderTheFrozenDeltaNFR3`). The plan 08 total cap of 125 KiB was already exceeded by plan 09 (BLOCKED, recorded there).
 
-## Gate
+## Gate (honest state, 2026-12-03)
 
-See the last section, written after the full run.
+Machine load stayed at 50 to 210 on 10 cores, so the full `bun test` is not a clean gate. What was run and found:
+
+- Plan 10 files, run singly: pass (impact core, selection, words, level toggle, state, chart, watchImpact, report page, layout guard, Impact panel Chrome file, Impact tab QA file, bundle delta).
+- `tests/report.compare.browser.test.ts` `closedHeightWithinTheFrozenBaselineAndTheOpenPanelsFitH12`: **fails, and failed before this plan** (closed page 9 074 px against baseline 8 950 and `T_page_px` 9 000 at commit `7f90375`, the parent of this work; removing my glossary entries, outline text or reading-level toggle left it at 9 074). Plan 10 adds no height to the closed page.
+- `tests/suites/refineE2e.ts` budget table: stopped by its own 900 s limit under load (exit 6). Not plan 10 code.
+- Not run clean: `report.fixture` and the other suites listed as unidentified in the earlier gate. All of these are carried by plan 11 (`plans/01-digital/11-close-plan-10-open-items.md`).

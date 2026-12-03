@@ -35,7 +35,11 @@ declare global {
     CTX: ModelContext
     RESULT: ReturnType<typeof liveSimulate>
     A8: {
-      mount(w: string, c: string, o?: { reduced?: boolean }): void
+      mount(
+        w: string,
+        c: string,
+        o?: { reduced?: boolean; impactWorkers?: number },
+      ): void
       setLive(i: LiveInputs): void
     }
   }
@@ -46,7 +50,11 @@ export type Panel8 = {
   ctx: ModelContext
   live: LiveInputs
   result: ReturnType<typeof liveSimulate>
-  open(o?: { reduced?: boolean; scheme?: "light" | "dark" }): Promise<Page>
+  open(o?: {
+    reduced?: boolean
+    scheme?: "light" | "dark"
+    impactWorkers?: number
+  }): Promise<Page>
   close(): Promise<void>
 }
 
@@ -102,8 +110,12 @@ export async function startPanel8(): Promise<Panel8> {
       })
       await page.addScriptTag({ content: entry })
       await page.evaluate(
-        ([w, c, r]) => window.A8.mount(w, c, { reduced: r }),
-        [workerSrc, ctxJson, o.reduced ?? false] as const,
+        ([w, c, r, n]) =>
+          window.A8.mount(w, c, {
+            reduced: r,
+            ...(n ? { impactWorkers: n } : {}),
+          }),
+        [workerSrc, ctxJson, o.reduced ?? false, o.impactWorkers ?? 0] as const,
       )
       return page
     },

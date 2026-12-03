@@ -3,6 +3,7 @@
 // and moves a cursor along the shared axis on the plan 07 pure clock. Playing and the reading level never recompute. A change of
 // the live inputs or of the panel being shown cancels a running computation; nothing of a cancelled run is painted.
 import {
+  IMPACT_DRAWS,
   IMPACT_OUTPUTS,
   IMPACT_POINTS,
   type ImpactOutput,
@@ -49,7 +50,7 @@ import {
   toCurves,
   toRows,
 } from "../impactState"
-import { LIVE_SEED, N_LIVE } from "../liveState"
+import { LIVE_SEED } from "../liveState"
 import { createPool, type Pool, type PoolOpts, sweepTasks } from "../pool"
 import type { Loop } from "./loop"
 
@@ -64,6 +65,8 @@ export type ImpactPanelDeps = {
   /** The live simulator's controls (C0, C1) for the gap line; null before the first live result. */
   controls: () => LiveResult["controls"] | null
   loop: Loop
+  /** Pool size; default "auto" (plan 07 D10). A fixed size is for the H3 proof. */
+  workers?: number | "auto"
   inline?: PoolOpts["inlineSweep"]
   log?: (event: string, level: "debug" | "info" | "error", f: Fields) => void
   now?: () => number
@@ -231,10 +234,15 @@ export function mountImpactPanel(
 
   const poolFor = (): Promise<Pool> => {
     if (poolP) return poolP
-    const mk: Promise<Pool> = createPool("auto", deps.workerUrl, deps.ctxJson, {
-      ...(deps.inline ? { inlineSweep: deps.inline } : {}),
-      onEvent: (n, l, f) => deps.log?.(n, l, f),
-    }).then(
+    const mk: Promise<Pool> = createPool(
+      deps.workers ?? "auto",
+      deps.workerUrl,
+      deps.ctxJson,
+      {
+        ...(deps.inline ? { inlineSweep: deps.inline } : {}),
+        onEvent: (n, l, f) => deps.log?.(n, l, f),
+      },
+    ).then(
       (p) => {
         if (poolP === mk) pool = p
         return p
@@ -276,7 +284,7 @@ export function mountImpactPanel(
     deps.log?.("impact.compute.start", "info", {
       variables: vars.length,
       points: IMPACT_POINTS,
-      draws: N_LIVE,
+      draws: IMPACT_DRAWS,
     })
     try {
       const p = await poolFor()
@@ -289,7 +297,13 @@ export function mountImpactPanel(
         const loc = localValues(v, lives[i] as number)
         const values = [...grid, ...loc]
         const r = p.run<SweepOutcome>(sweepTasks(values.length), () => {}, {
-          sweep: { base: live, v, values, nDraws: N_LIVE, seed: LIVE_SEED },
+          sweep: {
+            base: live,
+            v,
+            values,
+            nDraws: IMPACT_DRAWS,
+            seed: LIVE_SEED,
+          },
         })
         current = r
         try {

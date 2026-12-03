@@ -2,6 +2,7 @@ import { beforeAll, expect, test } from "bun:test"
 import fc from "fast-check"
 import {
   computeImpact,
+  IMPACT_DRAWS,
   IMPACT_OUTPUTS,
   type ImpactOutput,
   impactTable,
@@ -337,4 +338,13 @@ test("outputsAreTheSeven", () => {
     "wetting_theta_deg",
   ]
   expect([...IMPACT_OUTPUTS]).toEqual(want)
+})
+
+// H7 support (plan 10): the table reads nominal outcomes only, so the number of uncertainty draws cannot change it. This is what
+// lets the page run the table with `IMPACT_DRAWS` = 1 (32 draws made it 38 times slower for the same numbers).
+test("tableDoesNotDependOnTheNumberOfDraws", () => {
+  const one = computeImpact(ctx, base, vars, 1, LIVE_SEED)
+  const four = computeImpact(ctx, base, vars, 4, LIVE_SEED)
+  expect(JSON.stringify(four)).toBe(JSON.stringify(one))
+  expect(IMPACT_DRAWS).toBe(1)
 })

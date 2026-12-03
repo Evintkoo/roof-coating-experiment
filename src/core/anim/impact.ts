@@ -28,6 +28,9 @@ export type ImpactOutput = (typeof IMPACT_OUTPUTS)[number]
 
 export const IMPACT_POINTS = 41
 
+/** Uncertainty draws per model run of the table. The table reads nominal outcomes only, so one draw gives the same numbers as 32 (pinned by a test) at a thirty-eighth of the cost. */
+export const IMPACT_DRAWS = 1
+
 export type Direction = "up" | "down" | "flat"
 export type ImpactCell = {
   /** y at the top of the range minus y at the bottom, with every other input at the live value. */

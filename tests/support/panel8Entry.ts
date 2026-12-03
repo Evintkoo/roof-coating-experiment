@@ -37,7 +37,11 @@ type W = {
 }
 const w = window as unknown as W
 w.A8 = {
-  mount(workerSrc: string, ctxJson: string, o: { reduced?: boolean } = {}) {
+  mount(
+    workerSrc: string,
+    ctxJson: string,
+    o: { reduced?: boolean; impactWorkers?: number } = {},
+  ) {
     w.LOG = []
     const ctx = contextFromJson(ctxJson)
     w.CTX = ctx
@@ -88,6 +92,7 @@ w.A8 = {
         live: () => w.LIVE,
         controls: () => w.RESULT.controls,
         loop: w.L,
+        ...(o.impactWorkers ? { workers: o.impactWorkers } : {}),
         inline: inlineSweepLane,
         log: (e, l, f) => log(e, l, f),
       })
