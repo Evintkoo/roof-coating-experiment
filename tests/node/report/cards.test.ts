@@ -14,7 +14,7 @@ import { buildPareto } from "../../../src/core/pipeline/optimize"
 import type { ControlRow, ParetoRow } from "../../../src/core/pipeline/tables"
 import type { FlaggedDesignRow, ResultRow } from "../../../src/core/schema"
 import { loadContext } from "../../../src/node/context"
-import { STATIC_LIMITS, writeCard } from "../../../src/node/report/cards"
+import { ival, STATIC_LIMITS, writeCard } from "../../../src/node/report/cards"
 import { simulateAll } from "../../../src/node/simulate"
 import { repoRoot } from "../../helpers"
 
@@ -264,7 +264,8 @@ test("noForbiddenPhrasesAndAllPredictionsHaveIntervals", async () => {
       // every prediction: an interval, or the explicit nominal-only label
       expect(
         /\[-?[\d.]+, -?[\d.]+\]/.test(l) ||
-          l.includes("nominal only (no interval)"),
+          l.includes("nominal only (no interval)") ||
+          l.includes("no spread under the sampled parameters"),
       ).toBe(true)
       if (/corrosion|delamination|cost|water-repellence|contact angle/i.test(l))
         expect(l).toContain("PROXY")
@@ -330,4 +331,23 @@ test("cardFileNameAndUnknownCandidate", async () => {
   await expect(
     writeCard("SP-999", "low_cost", results, controls, ctx, dir, 0.5),
   ).rejects.toMatchObject({ code: 5 })
+})
+
+test("zeroWidthIntervalSaysNoSpreadInsteadOfLookingCertain", () => {
+  // Regression: SP-046's card printed "0.612 [0.612, 0.612]", which reads as a measured certainty.
+  // An interval that is empty at the printed precision is the model saying the sampled parameters do not move the index.
+  const z = ival(0.6119, 0.6119, 0.6119)
+  expect(z).toBe("0.612, no spread under the sampled parameters")
+  expect(z).not.toContain("[")
+  // a real interval is untouched, and so is a narrow one that differs at the printed precision
+  expect(ival(0.178, 0.173, 0.193)).toBe("0.178 [0.173, 0.193]")
+  expect(ival(0.382, 0.381, 0.3824)).toBe("0.382 [0.381, 0.382]")
+})
+
+test("limitsSayWhatFeasibleMeansAndWhyWaterRepellenceIsFlat", () => {
+  // Regression (review 2026-12-03): "feasible" was read as "makeable", and a flat 0.000 water-repellence index as a finding.
+  const all = STATIC_LIMITS.join("\n")
+  expect(all).toMatch(/feasible.*inside the blueprint ranges/i)
+  expect(all).toMatch(/pot life.*viscosity.*substrate compatibility/i)
+  expect(all).toMatch(/water-repellence index is 0 .*below 90/i)
 })
