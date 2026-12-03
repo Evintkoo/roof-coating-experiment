@@ -1,6 +1,7 @@
 // The report page on the design system: the shell (rail, tools, sections) and the document around it. Pure string building; the
 // node builder supplies the sections, the stylesheet and the scripts. Browser and Node safe.
 import { SpandekError } from "../../../core/errors"
+import { LEVEL_INIT_SCRIPT, levelToggle } from "../../levelToggle"
 import { buildError, esc, tag } from "../html"
 import { navRail } from "../organisms/navRail"
 import { THEME_INIT_SCRIPT, themeToggle } from "../theme"
@@ -39,7 +40,11 @@ export function reportBody(
       .map((s) => ({ id: s.id, label: s.label })),
     mainId: "main",
   })
-  const tools = tag("div", { class: "page__tools" }, themeToggle())
+  const tools = tag(
+    "div",
+    { class: "page__tools" },
+    themeToggle() + levelToggle(),
+  )
   return tag(
     "div",
     { class: "tv-shell" },
@@ -62,11 +67,12 @@ export function reportDocument(p: ReportPageProps): string {
     )
   const [data, plotly, main] = p.scripts
   return `<!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-level="high">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>${THEME_INIT_SCRIPT}</script>
+<script>${LEVEL_INIT_SCRIPT}</script>
 <meta name="spandek-core-sha256" content="${p.core}">
 <title>${esc(p.title)}</title>
 <style>${p.css}</style>
