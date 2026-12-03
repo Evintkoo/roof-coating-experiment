@@ -40,7 +40,11 @@ w.A8 = {
   mount(
     workerSrc: string,
     ctxJson: string,
-    o: { reduced?: boolean; impactWorkers?: number } = {},
+    o: {
+      reduced?: boolean
+      impactWorkers?: number
+      impactBroken?: string
+    } = {},
   ) {
     w.LOG = []
     const ctx = contextFromJson(ctxJson)
@@ -86,9 +90,10 @@ w.A8 = {
         workerUrl: URL.createObjectURL(
           new Blob([workerSrc], { type: "text/javascript" }),
         ),
-        variables: sweepVariables(ctx.ranges, ctx.weather).filter(
-          (v) => v.group === "design",
-        ),
+        variables: sweepVariables(ctx.ranges, ctx.weather)
+          .filter((v) => v.group === "design")
+          // F-D1: a range that reaches below zero makes the model refuse every point below it for this variable
+          .map((v) => (v.key === o.impactBroken ? { ...v, min: -200 } : v)),
         live: () => w.LIVE,
         controls: () => w.RESULT.controls,
         loop: w.L,

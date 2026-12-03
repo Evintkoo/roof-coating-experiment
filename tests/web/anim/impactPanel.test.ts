@@ -167,3 +167,67 @@ test("tableUpdateMedianStaysUnderTheFrozenTimeH7", async () => {
   )
   expect(ms[4] as number).toBeLessThan(T_IMPACT_MS)
 }, 240000)
+
+// F-D1 (plan 11): one variable whose model call fails shows "unavailable"; the other eight rows and curves are complete.
+test("aFailedPointShowsUnavailableAndTheOthersStayFD1", async () => {
+  const p = await h.open({ impactBroken: "midcoat_dft_um" })
+  await p.evaluate(() => window.IP.setOpen(true))
+  expect(await p.evaluate(() => window.IP.compute())).toBe("done")
+  const states = await p.evaluate(() =>
+    [
+      ...document.querySelectorAll(
+        '[data-anim="impact-tornado"] button[data-var]',
+      ),
+    ].map(
+      (b) =>
+        `${(b as HTMLElement).dataset.var}:${(b as HTMLElement).dataset.state}`,
+    ),
+  )
+  expect(states.filter((s) => s.endsWith(":unavailable"))).toEqual([
+    "midcoat_dft_um:unavailable",
+  ])
+  expect(states.filter((s) => s.endsWith(":ready")).length).toBe(8)
+  expect(
+    await p.evaluate(
+      () =>
+        document.querySelectorAll('[data-anim="impact-fan"] path[data-var]')
+          .length,
+    ),
+  ).toBe(8)
+  const fails = await p.evaluate(() =>
+    window.LOG.filter((l) => l.includes("impact.failed")),
+  )
+  expect(fails.length).toBe(1)
+  expect(fails[0]).toContain("midcoat_dft_um")
+})
+
+// impact events carry keys and counts only (plan 11 logging section).
+test("impactEventsCarryKeysAndCountsOnly", async () => {
+  const p = await h.open()
+  await p.evaluate(() => window.IP.setOpen(true))
+  await p.evaluate(() => window.IP.compute())
+  const lines = await p.evaluate(() =>
+    window.LOG.filter((l) => l.includes("impact.")),
+  )
+  expect(lines.length).toBeGreaterThan(1)
+  for (const l of lines) {
+    const j = JSON.parse(l.slice(l.indexOf("{")))
+    for (const [k, v] of Object.entries(j)) {
+      expect(["string", "number", "boolean"]).toContain(typeof v)
+      expect(k).not.toMatch(/recipe|inputs|design|value|path|file/i)
+    }
+  }
+}, 240000)
+
+// A live result that arrives while the table computes, with the inputs unchanged, must not cancel the run (it did: the tab stayed stale).
+test("unchangedLiveInputsDoNotCancelARunningComputeRace", async () => {
+  const p = await h.open()
+  await p.evaluate(() => window.IP.setOpen(true))
+  const r = await p.evaluate(async () => {
+    const run = window.IP.compute()
+    window.A8.setLive(structuredClone(window.LIVE))
+    return run
+  })
+  expect(r).toBe("done")
+  expect(await p.evaluate(() => window.IP.state().state)).toBe("ready")
+}, 240000)

@@ -122,6 +122,7 @@ export function mountImpactPanel(
   let state: ImpactState = "idle"
   let table: ImpactTable | null = null
   let tableKey = ""
+  let runKey = ""
   let sel: Selection = initialSelection()
   let pool: Pool | null = null
   let poolP: Promise<Pool> | null = null
@@ -277,6 +278,7 @@ export function mountImpactPanel(
     const me = ++runSeq
     current = { cancel() {} }
     const live = deps.live()
+    runKey = JSON.stringify(live)
     const vars = deps.variables
     const lives = vars.map((v) => liveValueOf(v, live, deps.ctx))
     setState("running")
@@ -291,6 +293,7 @@ export function mountImpactPanel(
       if (me !== runSeq) return "cancelled"
       const sweeps: SweepOutcome[][] = []
       const locals: (LocalStencil | null)[] = []
+      const failedKeys = new Set<string>()
       for (let i = 0; i < vars.length; i++) {
         const v = vars[i] as SweepVar
         const grid = sweepValues(v, lives[i] as number, IMPACT_POINTS)
@@ -341,6 +344,12 @@ export function mountImpactPanel(
       }
       table = impactTable(vars, lives, sweeps, liveOutcome, locals)
       tableKey = JSON.stringify(live)
+      for (const v of table.vars)
+        if (v.unavailable && !failedKeys.has(v.key))
+          deps.log?.("impact.failed", "error", {
+            variable: v.key,
+            reason: "model_point",
+          })
       current = null
       setState("ready")
       drawTable()
@@ -467,6 +476,8 @@ export function mountImpactPanel(
       if (!table || state === "idle") void compute()
     },
     liveChanged() {
+      // a live result with the same inputs as the running compute changes nothing (the first result arrives after the tab opens)
+      if (current && key() === runKey) return
       if (current) {
         cancelRun("live_changed")
         setState("stale")

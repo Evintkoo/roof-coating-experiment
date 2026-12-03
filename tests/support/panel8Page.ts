@@ -38,7 +38,11 @@ declare global {
       mount(
         w: string,
         c: string,
-        o?: { reduced?: boolean; impactWorkers?: number },
+        o?: {
+          reduced?: boolean
+          impactWorkers?: number
+          impactBroken?: string
+        },
       ): void
       setLive(i: LiveInputs): void
     }
@@ -54,6 +58,7 @@ export type Panel8 = {
     reduced?: boolean
     scheme?: "light" | "dark"
     impactWorkers?: number
+    impactBroken?: string
   }): Promise<Page>
   close(): Promise<void>
 }
@@ -110,12 +115,19 @@ export async function startPanel8(): Promise<Panel8> {
       })
       await page.addScriptTag({ content: entry })
       await page.evaluate(
-        ([w, c, r, n]) =>
+        ([w, c, r, n, b]) =>
           window.A8.mount(w, c, {
             reduced: r,
             ...(n ? { impactWorkers: n } : {}),
+            ...(b ? { impactBroken: b } : {}),
           }),
-        [workerSrc, ctxJson, o.reduced ?? false, o.impactWorkers ?? 0] as const,
+        [
+          workerSrc,
+          ctxJson,
+          o.reduced ?? false,
+          o.impactWorkers ?? 0,
+          o.impactBroken ?? "",
+        ] as const,
       )
       return page
     },
