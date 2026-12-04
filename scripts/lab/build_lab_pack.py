@@ -491,8 +491,8 @@ def build(run: Path, out: Path):
     gates = [
         ("Water: contact angle", "mean contact angle of C4 > 110 deg", lambda c: f'=IFERROR(IF({agg("AVERAGEIFS", c, "contact_angle_deg")}>110,"PASS","FAIL"),"no data")',
          "Contact angle alone is not self-cleaning: also needs sliding angle and a soil-removal test (blueprint 8.1)."),
-        ("Adhesion", "lowest C4 cross-cut class >= 4 (class 4B or better)", lambda c: f'=IF(COUNTIFS(Results!$C$2:$C$1000,"{c}",Results!$B$2:$B$1000,"C4",Results!$F$2:$F$1000,"adhesion_class_0to5")=0,"no data",IF({agg("_xlfn.MINIFS", c, "adhesion_class_0to5")}>=4,"PASS","FAIL"))',
-         "ASTM D3359 method B is written for films up to 125 um; these stacks are thicker, see the Tests sheet."),
+        ("Adhesion", "lowest C4 cross-cut class >= 4 (4A or 4B or better)", lambda c: f'=IF(COUNTIFS(Results!$C$2:$C$1000,"{c}",Results!$B$2:$B$1000,"C4",Results!$F$2:$F$1000,"adhesion_class_0to5")=0,"no data",IF({agg("_xlfn.MINIFS", c, "adhesion_class_0to5")}>=4,"PASS","FAIL"))',
+         "ASTM D3359 Method A (X-cut) is used on every coated coupon (decision 2026-12-04); classes 5A to 0A are entered as 5 to 0."),
         ("Cooling: reflectance", "mean C4 r_solar above mean C1 r_solar",
          lambda c: f'=IFERROR(IF({agg("AVERAGEIFS", c, "r_solar")}>AVERAGEIFS(Results!$G$2:$G$1000,Results!$B$2:$B$1000,"C1",Results!$F$2:$F$1000,"r_solar"),"PASS","FAIL"),"no data")',
          "Also needs a practically significant effect and a controlled thermal-box test (t_back_c)."),
@@ -520,8 +520,8 @@ def build(run: Path, out: Path):
         ("Water", "Contact angle (advancing)", "ASTM D7334 style, goniometer, water drop volume recorded", "C0, C1, C3, C4 of set A", "before abrasion",
          "The model's nominal angle never exceeds 90 deg in range; the card interval tops out near 104-117 deg. A pass is not predicted."),
         ("Water", "Sliding angle", "Own protocol: tilt stage, fixed drop volume, record the angle at first movement", "same as contact angle", "same session", "No standard cited; fix the drop volume and write it in the Results note."),
-        ("Adhesion", "Cross-cut tape test", "ASTM D3359 method B (blueprint 7.3). Standard limits method B to films of about 125 um and below; confirm in the standard text. Alternatives: ISO 2409, pull-off ASTM D4541", "all set A, last",
-         "after all non-destructive tests", "Stacks here are 120-220 um. Decide the method before coating (see Deviations). Destroys the tested area: do it last."),
+        ("Adhesion", "Cross-cut tape test", "ASTM D3359 Method A, X-cut, on every coated coupon C1 to C4 (blueprint 7.3 names the test). Method B is for films of about 125 um (5 mil) and below, and the stacks are 120-220 um (C1 300 um or more), so one method for all keeps the classes comparable; confirm the cut-off in the current standard text. Pull-off ASTM D4541 is not used", "all set A, last",
+         "after all non-destructive tests", "Method fixed (see Procedure L0 to L6). Destroys the tested area: do it last."),
         ("Corrosion", "Immersion / wet-dry, scribe and edge", "e.g. ASTM D870 water immersion, ASTM D1654 scribe rating; EIS or ASTM B117 salt spray outside the lab", "set B",
          "after coating cure", "Seal the cut edges first or the edge dominates; the model's corrosion index is a proxy of the primer only."),
         ("Process", "Dry film thickness", "Gravimetric: (m after - m before) / (dry density x area); cross-check on one coupon per layer with a gauge or microscope", "all", "after each layer",
@@ -536,11 +536,12 @@ def build(run: Path, out: Path):
     hdr(wsop, 1, ["Step", "What", "Record in", "Done (initials/date)"], [8, 120, 24, 18])
     steps = [
         ("P0", "PREFLIGHT (stop if any is missing): alloy and finish of the aluminium sheet documented; commercial control C1 product named and datasheet saved; SDS of every chemical read; fume hood and solvent waste route confirmed; 0.1 mg balance, pH meter, reflectometer/emissometer and goniometer access confirmed (external if not in house).", "Deviations"),
-        ("L0", "Cut coupons 10 x 10 cm, deburr the edges, number, photograph. Degrease with solvent per the sheet supplier's advice (do not abrade unless decided). Weigh m0. Measure blank reflectance and emittance of C0 coupons (closes BLOCKED-8).", "Coupons, Results"),
+        ("L0", "Cut coupons 10 x 10 cm, deburr the edges, number, photograph. Clean every coupon, C0 included, the same way (ASTM D1730 practice for aluminium): wipe with isopropanol, wash in an inhibited non-etching alkaline cleaner, rinse with deionised water, dry; accept the sheet only if water wets it evenly (water-break test). Record the cleaner, time and temperature. No abrasion and no chromate conversion in this pack; if the sheet supplier or the coating maker requires a conversion treatment, record it as a deviation. Binder lot: weigh 10.00 mL of the emulsion for its density and dry 1 g at 110 C to constant mass for its solids; enter both on Inputs, with polymer density = solids / (1/density - (1 - solids)) in g/cm3. Weigh m0. Measure blank reflectance and emittance of C0 coupons (closes BLOCKED-8).", "Coupons, Results"),
         ("L1", "Primer sol, one batch per replicate (3 per candidate): ethanol first, then TEOS and GPTES by mass, then the water; adjust to the apparent pH on Inputs with dilute acid; stir; note the clock. Pre-hydrolysis time and pot life are NOT given by the model: determine on the first batch (cloud/gel time) and freeze it for the rest. Apply by brush in thin passes (start with 2 to 4, the model does not fix this), weigh after each pass to follow the build-up, look for cracks at 10x; cure at room temperature until tack-free, then weigh (m1).", "Batch_Primer, Coupons"),
         ("L2", "Midcoat: dispersant and water first, then TiO2 and BaSO4 under high shear (note fineness), then the emulsion slowly under low shear, then viscosity. Roller/brush the coats the recipe asks with a flash-off between coats. Cure by film condition (tack-free, solvent rub), not by calendar. Weigh (m2).", "Batch_Midcoat, Coupons"),
         ("L3", "Topcoat sol as L1 with MTES in place of GPTES. Brush in thin passes (start with 2 to 3), weigh after each, check for cracking or haze at 10x. Cure, weigh (m3).", "Batch_Topcoat, Coupons"),
         ("L4", "Inspect each coupon under the same light, blind (use the blind code only). Photograph. Reject and record, do not hide, a defective coupon.", "Coupons notes"),
+        ("L2c", "C1 (Propan Heatproof HPR-980): apply as its datasheet says (Scribd copy of the TDS, revision 02, 2023-11-01): 0.5 to 1 L/m2 per coat, which is 5 to 10 mL on a 100 cm2 coupon, at least 3 coats, recoat after at least 2 h at 30 C, brush. The datasheet dry film is 300 to 600 um, thicker than the candidates, so C1 is not like for like in thickness: state this whenever C1 is compared.", "Coupons, Results"),
         ("L5", "Test order on every coupon: reflectance/emittance, thermal box, contact and sliding angle, then stress (wet-dry), repeat reflectance and contact angle, adhesion last. Set B goes to corrosion.", "Results"),
         ("END", "Enter every result in Results. Compare shows model against measurement. Do not edit a gate rule after seeing data.", "Results, Compare, Gates"),
     ]
@@ -681,17 +682,21 @@ def write_markdown(path, run, meta, cands, k, py, counts, coupons):
     w("3 candidates x {{C2, C3, C4}} + C0 bare + C1 commercial = 11 conditions, 3 replicates. Each replicate uses its own batch of every layer, so the three replicates are independent in the batch as well as in the coupon. "
       "Set A (33 coupons): all non-destructive tests, adhesion last. Set B (24 coupons: C0, C1, C3, C4 of each candidate): corrosion. 6 spares, 63 coupons in all. "
       "Coupon numbers, replicate and blind codes are randomised with seed {} and fixed in the workbook.\n".format(SEED))
-    w("## Open items (the pack cannot close these)\n")
-    w("1. **Binder**: working choice BASF Acronal 4848 (55 % solids from its datasheet as seen in a search result; the PDF was not opened). Not verified as sold in Indonesia. Polymer density (1.10 g/cm3) is still an assumption; take it and any thickener or coalescent from the datasheet of the emulsion bought (BLOCKED-11 stays open for the binder until then).")
-    w("2. **C1 product**: working choice Propan Heatproof HPR-980 (Indonesian brochure, tintable, sold as heat-reflective; its reflectance is the maker's claim, not tested). Confirm it is on sale and save the datasheet; the model's C1 stays a US datasheet (BLOCKED-17).")
-    w("3. **Aluminium sheet**: working choice AA 3105 or AA 3003, mill finish (the alloys Indonesian producer Alumindo lists for roofing sheet). Whether the lot carries mill oil or lacquer, and the supplier's surface preparation (alkaline degrease then rinse is usual practice, not verified here), must be documented before coating.")
-    w("4. **Pot life, pre-hydrolysis time and cure times** of the sols are not in the model; they come out of the first batch and are then frozen.")
-    w("5. **Adhesion method**: ASTM D3359 method B is written for thin films; decide the method for 120-220 um stacks before coating.")
-    w("6. **Balance**: a 0.1 mg balance is needed for the gravimetric thickness of the thin layers.")
-    w("7. **Prices**: relative cost index only (BLOCKED-4).\n")
+    w("## Open items\n")
+    w("Decided here (2026-12-04, from search results; see Procedure L0 to L2c in the workbook):\n")
+    w("- **Binder**: BASF Acronal 4848 (acrylic dispersion for elastomeric roof coatings): solids about 55 %, Tg -24 C, viscosity 200 cps (BASF Brilliance Roof brochure). Density and polymer density are measured on the lot bought (L0 formula), not assumed.")
+    w("- **C1**: Propan Heatproof HPR-980, applied per its datasheet (3 coats or more, 300 to 600 um dry, recoat 2 h at 30 C). Its reflectance is the maker's claim.")
+    w("- **Aluminium sheet**: AA 3105 or AA 3003, mill finish; cleaned per ASTM D1730 practice (solvent wipe, inhibited alkaline wash, deionised rinse, water-break test).")
+    w("- **Adhesion**: ASTM D3359 Method A (X-cut) on every coated coupon.")
+    w("- **Pot life, pre-hydrolysis time and cure times** of the sols: found on a pilot batch of each sol before the replicates are coated, then frozen (L1, L3).\n")
+    w("Cannot be closed from a desk (preflight P0 stops the work until each is done):\n")
+    w("1. Confirm the three products and the sheet are on sale in Indonesia and save their datasheets. Not found online for Acronal 4848; HPR-980 reflectance and density are not in its datasheet.")
+    w("2. A 0.1 mg balance for the gravimetric thickness of the thin layers.")
+    w("3. Prices: relative cost index only (BLOCKED-4).")
+    w("4. The model's C1 stays a US datasheet product (BLOCKED-17); the lab C1 is HPR-980.\n")
     w("## Sources of the constants\n")
     w("Silane molar masses and densities: Sigma-Aldrich catalogue entries 50059 (GPTES), 86578 and 131903 (TEOS), 818819 (MTES). Rutile density: CPM Industries R-500/R-602, Kronos 2190 datasheets. "
-      "BaSO4 density: NOAA CAMEO Chemicals and the CAMEO wiki entry for blanc fixe. Binder solids and polymer density: assumed (acrylic roof-coating latexes found at 55 % solids: Arkema ENCOR Flex 1361, BASF Acronal 4848). "
+      "BaSO4 density: NOAA CAMEO Chemicals and the CAMEO wiki entry for blanc fixe. Binder: BASF Acronal 4848, solids about 55 %, Tg -24 C, 200 cps (BASF Acronal 4848 TDS and Brilliance Roof brochure, seen in search results; the TDS PDF returned 403 and was not read); polymer density 1.10 g/cm3 is a placeholder until the lot is measured. C1: Propan Heatproof HPR-980 datasheet (Scribd copy, rev 02, 2023-11-01). Adhesion cut-off: a secondary study guide, to be confirmed in the current ASTM D3359 text. "
       "All read through search results on 2026-12-03 and listed with status in `configs/lab_recipe.yaml`; replace them with the certificates of analysis of the lots used.\n")
     Path(path).write_text("\n".join(L))
 

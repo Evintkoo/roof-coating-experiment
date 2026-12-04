@@ -24,3 +24,7 @@ The workbook was recalculated headless in LibreOffice (`soffice --headless --con
 the independent Python calculation in the build script (`recipe()`): 0 differences above 1e-6 relative, 0 error cells in the whole workbook. The
 gate and comparison sheets show "no data" until results are entered. Not covered: opening in Excel (the formulas use `MINIFS`/`MAXIFS`, Excel 2019 or newer), and the chemistry itself, which is only as good as the
 scenario constants and has not been run in a lab.
+
+## Decisions of 2026-12-04
+
+Binder (BASF Acronal 4848), C1 (Propan Heatproof HPR-980), sheet (AA 3105 or 3003, mill finish), cleaning (ASTM D1730 practice) and adhesion method (ASTM D3359 Method A) are fixed in the Procedure sheet and `recipes.md`. They come from search results, not from datasheets I could open; the list of what only the lab can close is in `recipes.md`, section Open items.

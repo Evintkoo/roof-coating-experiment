@@ -155,16 +155,23 @@ See `docs/lab/digital-review.md`. In short: the model cannot tell you the contac
 
 3 candidates x {C2, C3, C4} + C0 bare + C1 commercial = 11 conditions, 3 replicates. Each replicate uses its own batch of every layer, so the three replicates are independent in the batch as well as in the coupon. Set A (33 coupons): all non-destructive tests, adhesion last. Set B (24 coupons: C0, C1, C3, C4 of each candidate): corrosion. 6 spares, 63 coupons in all. Coupon numbers, replicate and blind codes are randomised with seed 20261203 and fixed in the workbook.
 
-## Open items (the pack cannot close these)
+## Open items
 
-1. **Binder**: working choice BASF Acronal 4848 (55 % solids from its datasheet as seen in a search result; the PDF was not opened). Not verified as sold in Indonesia. Polymer density (1.10 g/cm3) is still an assumption; take it and any thickener or coalescent from the datasheet of the emulsion bought (BLOCKED-11 stays open for the binder until then).
-2. **C1 product**: working choice Propan Heatproof HPR-980 (Indonesian brochure, tintable, sold as heat-reflective; its reflectance is the maker's claim, not tested). Confirm it is on sale and save the datasheet; the model's C1 stays a US datasheet (BLOCKED-17).
-3. **Aluminium sheet**: working choice AA 3105 or AA 3003, mill finish (the alloys Indonesian producer Alumindo lists for roofing sheet). Whether the lot carries mill oil or lacquer, and the supplier's surface preparation (alkaline degrease then rinse is usual practice, not verified here), must be documented before coating.
-4. **Pot life, pre-hydrolysis time and cure times** of the sols are not in the model; they come out of the first batch and are then frozen.
-5. **Adhesion method**: ASTM D3359 method B is written for thin films; decide the method for 120-220 um stacks before coating.
-6. **Balance**: a 0.1 mg balance is needed for the gravimetric thickness of the thin layers.
-7. **Prices**: relative cost index only (BLOCKED-4).
+Decided here (2026-12-04, from search results; see Procedure L0 to L2c in the workbook):
+
+- **Binder**: BASF Acronal 4848 (acrylic dispersion for elastomeric roof coatings): solids about 55 %, Tg -24 C, viscosity 200 cps (BASF Brilliance Roof brochure). Density and polymer density are measured on the lot bought (L0 formula), not assumed.
+- **C1**: Propan Heatproof HPR-980, applied per its datasheet (3 coats or more, 300 to 600 um dry, recoat 2 h at 30 C). Its reflectance is the maker's claim.
+- **Aluminium sheet**: AA 3105 or AA 3003, mill finish; cleaned per ASTM D1730 practice (solvent wipe, inhibited alkaline wash, deionised rinse, water-break test).
+- **Adhesion**: ASTM D3359 Method A (X-cut) on every coated coupon.
+- **Pot life, pre-hydrolysis time and cure times** of the sols: found on a pilot batch of each sol before the replicates are coated, then frozen (L1, L3).
+
+Cannot be closed from a desk (preflight P0 stops the work until each is done):
+
+1. Confirm the three products and the sheet are on sale in Indonesia and save their datasheets. Not found online for Acronal 4848; HPR-980 reflectance and density are not in its datasheet.
+2. A 0.1 mg balance for the gravimetric thickness of the thin layers.
+3. Prices: relative cost index only (BLOCKED-4).
+4. The model's C1 stays a US datasheet product (BLOCKED-17); the lab C1 is HPR-980.
 
 ## Sources of the constants
 
-Silane molar masses and densities: Sigma-Aldrich catalogue entries 50059 (GPTES), 86578 and 131903 (TEOS), 818819 (MTES). Rutile density: CPM Industries R-500/R-602, Kronos 2190 datasheets. BaSO4 density: NOAA CAMEO Chemicals and the CAMEO wiki entry for blanc fixe. Binder solids and polymer density: assumed (acrylic roof-coating latexes found at 55 % solids: Arkema ENCOR Flex 1361, BASF Acronal 4848). All read through search results on 2026-12-03 and listed with status in `configs/lab_recipe.yaml`; replace them with the certificates of analysis of the lots used.
+Silane molar masses and densities: Sigma-Aldrich catalogue entries 50059 (GPTES), 86578 and 131903 (TEOS), 818819 (MTES). Rutile density: CPM Industries R-500/R-602, Kronos 2190 datasheets. BaSO4 density: NOAA CAMEO Chemicals and the CAMEO wiki entry for blanc fixe. Binder: BASF Acronal 4848, solids about 55 %, Tg -24 C, 200 cps (BASF Acronal 4848 TDS and Brilliance Roof brochure, seen in search results; the TDS PDF returned 403 and was not read); polymer density 1.10 g/cm3 is a placeholder until the lot is measured. C1: Propan Heatproof HPR-980 datasheet (Scribd copy, rev 02, 2023-11-01). Adhesion cut-off: a secondary study guide, to be confirmed in the current ASTM D3359 text. All read through search results on 2026-12-03 and listed with status in `configs/lab_recipe.yaml`; replace them with the certificates of analysis of the lots used.
