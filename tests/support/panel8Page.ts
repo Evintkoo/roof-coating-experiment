@@ -11,10 +11,12 @@ import { loadContext } from "../../src/node/context"
 import type { ComparePanel } from "../../src/web/anim/comparePanel"
 import { toCompareProps } from "../../src/web/anim/comparePanel"
 import type { DayPlayer } from "../../src/web/anim/dayPlayer"
+import type { ImpactPanel } from "../../src/web/anim/impactPanel"
 import type { Loop } from "../../src/web/anim/loop"
 import type { SweepPanel } from "../../src/web/anim/sweepPanel"
 import { watchCompare } from "../../src/web/design/organisms/watchCompare"
 import { watchDay } from "../../src/web/design/organisms/watchDay"
+import { watchImpact } from "../../src/web/design/organisms/watchImpact"
 import { watchSweep } from "../../src/web/design/organisms/watchSweep"
 import { defaultLiveState, LIVE_SEED, N_LIVE } from "../../src/web/liveState"
 import { repoRoot } from "../helpers"
@@ -27,12 +29,21 @@ declare global {
     L: Loop
     CP: ComparePanel
     SP: SweepPanel
+    IP: ImpactPanel
     LOG: string[]
     LIVE: LiveInputs
     CTX: ModelContext
     RESULT: ReturnType<typeof liveSimulate>
     A8: {
-      mount(w: string, c: string, o?: { reduced?: boolean }): void
+      mount(
+        w: string,
+        c: string,
+        o?: {
+          reduced?: boolean
+          impactWorkers?: number
+          impactBroken?: string
+        },
+      ): void
       setLive(i: LiveInputs): void
     }
   }
@@ -43,7 +54,12 @@ export type Panel8 = {
   ctx: ModelContext
   live: LiveInputs
   result: ReturnType<typeof liveSimulate>
-  open(o?: { reduced?: boolean; scheme?: "light" | "dark" }): Promise<Page>
+  open(o?: {
+    reduced?: boolean
+    scheme?: "light" | "dark"
+    impactWorkers?: number
+    impactBroken?: string
+  }): Promise<Page>
   close(): Promise<void>
 }
 
@@ -78,6 +94,12 @@ export async function startPanel8(): Promise<Panel8> {
       variables: sweepVariables(ctx.ranges, ctx.weather),
       selected: "midcoat_dft_um",
       state: "idle",
+    }) +
+    watchImpact({
+      variables: sweepVariables(ctx.ranges, ctx.weather)
+        .filter((v) => v.group === "design")
+        .map(({ key, label, unit }) => ({ key, label, unit })),
+      state: "idle",
     })
   const fx = new BrowserFixture()
   await fx.start()
@@ -93,8 +115,19 @@ export async function startPanel8(): Promise<Panel8> {
       })
       await page.addScriptTag({ content: entry })
       await page.evaluate(
-        ([w, c, r]) => window.A8.mount(w, c, { reduced: r }),
-        [workerSrc, ctxJson, o.reduced ?? false] as const,
+        ([w, c, r, n, b]) =>
+          window.A8.mount(w, c, {
+            reduced: r,
+            ...(n ? { impactWorkers: n } : {}),
+            ...(b ? { impactBroken: b } : {}),
+          }),
+        [
+          workerSrc,
+          ctxJson,
+          o.reduced ?? false,
+          o.impactWorkers ?? 0,
+          o.impactBroken ?? "",
+        ] as const,
       )
       return page
     },

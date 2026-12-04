@@ -418,3 +418,27 @@ The live physics scene follows the plan 07 and 08 rules: motion is explanatory o
 - accessibility: every control has a name and a 44 px target; the status is a polite live region; the numbers at the cursor are text
 - motion rule: nothing autoplays; Pause is reachable by Tab; reduced motion has no particle layer and moves one model hour per press; hidden tab and closed disclosure freeze it
 - do: say "Model output, not a measurement" and "Illustrative scale". don't: autoplay, call a result recommended or best, or claim a temperature field through the layers
+
+## Impact of each ingredient (plan 10)
+
+The Impact view follows the plan 07 to 09 motion rules and the report's honesty rules: every number declares its source (`data-source`), every chart sits in a container labelled "Model output, not a measurement", proxies are labelled, intervals say "parameter uncertainty only". It is one tab of the Watch section.
+
+### R42 ImpactChart
+
+- purpose: the effect of each of the nine ingredient variables on one output around the live recipe, drawn two ways from one table: a tornado (one row per variable, ordered by size of effect) and a fan (nine curves on one shared axis, the position in each variable's own range from low to high, against the change of the output from its live value), with a cursor that moves along the shared axis and an optional control level.
+- tokens: `viz-recommended` for the pinned variable A, `viz-3` for the pinned variable B, `viz-baseline` for the other curves, `text-muted` for ticks, `border-panel` for the grid, `status-proxy` for the unavailable note; sizes `size-small`; row targets `target-min`
+- states (closed union `state` of the fan): `idle`, `ready`, `unavailable` (a variable whose points the model refused: its row says "unavailable" and no curve is drawn); a flat variable says "no effect in the model"
+- contract: `impactTornado({ rows, output })` returns `<ol class="tv-impact__tornado">` of `<li>` each holding one `<button type="button" class="tv-impact__row" data-var aria-pressed>` with the variable's label, a bar (SVG, zero line in the middle, up to the right, down to the left, one scale for all rows), the plain word of size (`hardly moves`, `moves`, `moves most`) and, marked `data-level-only="technical"`, the swing with its unit, the share, the elasticity and the position of an interior extremum; `impactFan({ curves, cursor, control, unit, title, proxy })` returns a `<figure>` with one `<path data-source="impact:<output>:<variable>">` per available curve, a `<title>` per path naming the variable and its real range, the cursor line (`data-source="clock:impact"`), the control level line when it has one and the words "datasheet, not modelled" when it has not; bad props (unequal lengths, non-finite values, an unknown output) are a build error (exit 4)
+- accessibility: the tornado rows are buttons with a 44 px target and `aria-pressed`; the fan is `role="img"` with a name that says what is drawn; the nine curves differ by dash as well as colour; the values at the cursor are text in the readout, not only in the picture
+- motion rule: nothing moves until Play is pressed; playing moves only the cursor over curves computed before; reduced motion draws the full curves and moves only on a press
+- do: show real values and units in the tooltip and the readout. don't: call the first row a recommendation, show a number without its unit, or draw a curve for a variable the model refused
+
+### R43 WatchImpact
+
+- purpose: the Impact tab: choose an output, pin variable A and variable B, choose a control (none, C0 bare aluminium, C1 the commercial datasheet product), play the cursor along the shared axis, read what moved and by how much.
+- tokens: the molecules' tokens; the stage wraps to as many columns as fit; the status line `size-small` with a `status-proxy` rule when stale and a `status-stop` rule on error
+- states (closed union `state`): `idle`, `running` (the computing indicator is busy), `ready`, `stale` (the live settings changed; the table is out of date), `error`
+- contract: `watchImpact({ outputs, variables, state, speed?, id? })` returns `<div class="tv-watchimpact" data-watch-impact data-state role="group">` with the honesty badge, the output select (`data-anim="impact-output"`), the A and B selects (`impact-a`, `impact-b`), the control select (`impact-control`), the play button (`impact-play`), the scrubber (`impact-scrub`), the speed select (`impact-speed`), the computing indicator (`impact-computing`), the status line (`role="status"`), the refusal message (`impact-message`, `role="alert"`), the plain-language list (`impact-words`, `data-level-only="high"`), the tornado slot (`impact-tornado`), the fan slot (`impact-fan`), the readout (`impact-readout`), the control-gap line (`impact-gap`) and the notes (one variable at a time, ingredients only, initial values, parameter uncertainty only); an unknown state is a build error
+- accessibility: every control has a name and a 44 px target; Space toggles play when focus is in the panel; the status is a polite live region and a refusal is an alert; the values at the cursor are text
+- motion rule: as R42
+- do: say that variables are moved one at a time with every other input at the live value. don't: autoplay, recompute while playing, or show a gap to a control that has no value

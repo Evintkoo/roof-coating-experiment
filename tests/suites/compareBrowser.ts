@@ -15,7 +15,10 @@ export const COMPARE_FAST: CompareScale = { tier: "fast", moves: 40 }
 export const COMPARE_PROOF: CompareScale = { tier: "proof", moves: 200 }
 
 /** Inherited and frozen (plans 00, 06, 07 and the plan 08 spike, docs/spikes/plan-08.md). */
-const T_PAGE_PX = 9000
+// OWNER DECISION 2026-12-03 (plan 11, Q1): two honesty lines were added to the Limits list (what "feasible" means; why the water-repellence
+// index is 0). The closed page grew from the frozen 8 950 px to 9 032 px; the owner chose to raise the baseline rather than hide the lines.
+const T_PAGE_PX = 9100
+export const AMENDED_BASELINE_PX = 9032
 const T_SIZE_MIB = 8
 const T_LIVE_MS = 100
 const T_OPEN_PX = 900
@@ -93,7 +96,7 @@ export function compareBrowserSuite(S: CompareScale): void {
     console.log(
       `closed page height at 1280: ${closed} px (baseline ${BASELINE_PX}, T_page_px ${T_PAGE_PX}); summary row ${row} px; file ${mib.toFixed(2)} MiB`,
     )
-    expect(closed).toBeLessThanOrEqual(BASELINE_PX) // T_delta_px 0
+    expect(closed).toBeLessThanOrEqual(AMENDED_BASELINE_PX) // T_delta_px 0 against the amended baseline
     expect(closed).toBeLessThanOrEqual(T_PAGE_PX)
     expect(mib).toBeLessThanOrEqual(T_SIZE_MIB)
     const heights: Record<string, number> = {}

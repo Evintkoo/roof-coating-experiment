@@ -17,6 +17,8 @@ export const STATIC_LIMITS: readonly string[] = [
   "Sol-gel condensation is taken as pH-independent in the model.",
   "Contact angle and sliding angle are lab-verified quantities; the smooth-film model rarely reaches 110°.",
   "Adhesion is unknown, binder compatibility is unknown, and optical constants for several materials are missing (scenario values stand in).",
+  "Feasible only means inside the blueprint ranges; pot life, viscosity and substrate compatibility are not modelled.",
+  "The water-repellence index is 0 wherever the angle is below 90° (the whole MTES range here): a model limit.",
   "All values are initial (as-applied); weathering and adhesion are not modelled and ageing is not measured (the Indonesia section, when present, shows it only as a labelled scenario).",
 ]
 
@@ -47,8 +49,11 @@ export function scenarioConstants(ctx: ModelContext): Leaf[] {
 }
 
 const f = (v: number, d = 3): string => v.toFixed(d)
-const ival = (v: number, lo: number, hi: number, d = 3): string =>
-  `${f(v, d)} [${f(lo, d)}, ${f(hi, d)}]`
+/** `v [lo, hi]`; an interval empty at the printed precision says so instead of reading as a certainty. */
+export const ival = (v: number, lo: number, hi: number, d = 3): string =>
+  f(lo, d) === f(hi, d)
+    ? `${f(v, d)}, no spread modelled`
+    : `${f(v, d)} [${f(lo, d)}, ${f(hi, d)}]`
 const mean = (xs: readonly number[]): number =>
   xs.reduce((a, b) => a + b, 0) / xs.length
 

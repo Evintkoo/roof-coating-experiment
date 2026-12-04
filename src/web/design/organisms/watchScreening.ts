@@ -19,13 +19,20 @@ export type WatchScreeningProps = {
   draws: number
   id?: string
   /** Plan 08 D2: when given, the panel is the first of three tabs (Screening, Against the controls, One variable at a time). */
-  tabsHost?: { id: string; compare: string; sweep: string; physics?: string }
+  tabsHost?: {
+    id: string
+    compare: string
+    sweep: string
+    impact?: string
+    physics?: string
+  }
 }
 
 export const TAB_LABELS = {
   screening: "Screening",
   compare: "Against the controls",
   sweep: "One variable at a time",
+  impact: "Impact of each ingredient",
   physics: "Live physics",
 } as const
 
@@ -37,6 +44,9 @@ export function watchScreening(p: WatchScreeningProps): string {
     { id: "screening", label: TAB_LABELS.screening },
     { id: "compare", label: TAB_LABELS.compare },
     { id: "sweep", label: TAB_LABELS.sweep },
+    ...(h.impact === undefined
+      ? []
+      : [{ id: "impact", label: TAB_LABELS.impact }]),
     ...(h.physics === undefined
       ? []
       : [{ id: "physics", label: TAB_LABELS.physics }]),
@@ -45,6 +55,7 @@ export function watchScreening(p: WatchScreeningProps): string {
     screen,
     h.compare,
     h.sweep,
+    ...(h.impact === undefined ? [] : [h.impact]),
     ...(h.physics === undefined ? [] : [h.physics]),
   ]
   return tabs({ id: h.id, label: "More ways to watch", tabs: list })(panels)

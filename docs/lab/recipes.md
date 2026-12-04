@@ -1,0 +1,170 @@
+# Recipes for the three candidates, and the lab pack
+
+> **Model output, not a measurement.** The three recipes are the shortlisted candidates of the committed model run, converted from model variables (thicknesses, fractions) into masses. The models are uncalibrated (BLOCKED-1), the corrosion, wetting and delamination numbers are proxies, and every interval is parameter uncertainty only. These are starting recipes for coupon tests, not formulations that are known to work.
+
+Source run: `plan-08-run` (seed 20261121, 256 draws, run id 20261121T172730601-6a7a8fba). Workbook: `docs/lab/spandek-lab-workbook.xlsx` (live formulas; this file is generated from the same calculation by `scripts/lab/build_lab_pack.py`). Constants and their sources: `configs/lab_recipe.yaml`.
+
+## The three recipes at a glance
+
+| | SP-075 high-performing | SP-031 balanced | SP-046 low-cost |
+|---|---|---|---|
+| Primer GPTES : TEOS (mol) | 0.62 : 0.38 | 0.73 : 0.27 | 0.63 : 0.37 |
+| Primer DFT (um) | 7.8 | 11.6 | 4.7 |
+| Midcoat PVC (pigment / dry film) | 0.338 | 0.310 | 0.163 |
+| Midcoat TiO2 : BaSO4 (pigment volume) | 0.78 : 0.22 | 0.76 : 0.24 | 0.68 : 0.32 |
+| Midcoat DFT (um) | 205 | 175 | 104 |
+| Topcoat MTES : TEOS (mol) | 0.62 : 0.38 | 0.41 : 0.59 | 0.78 : 0.22 |
+| Topcoat DFT (um) | 3.9 | 9.7 | 6.1 |
+| Model r_solar, initial | 0.944 [0.942, 0.947] | 0.920 [0.914, 0.926] | 0.914 [0.909, 0.918] |
+| Model contact angle, PROXY (deg) | 73.2 [64.3, 110.8] | 58.6 [38.6, 103.8] | 84.7 [77.5, 117.0] |
+| Model corrosion index, PROXY | 0.701 [0.595, 0.827] | 0.612 [0.490, 0.784] | 0.817 [0.746, 0.868] |
+| Model delamination index, PROXY | 0.382 [0.381, 0.382] | 0.178 [0.173, 0.193] | 0.612 [0.612, 0.612] |
+| Model cost index (relative units, not IDR) | 0.639 | 0.589 | 0.343 |
+| Model decision | go to coupon lab | go to coupon lab | revise (delamination proxy 0.612 over the 0.5 limit) |
+
+SP-046 is in the pack because the blueprint asks for three candidates (section 7.4) and it is the low-cost arm; the model itself says "revise" for it. Keep it as the arm that tests the low-PVC, high-MTES corner, and expect it to be the one most likely to fail adhesion.
+
+## SP-075 (high_performing)
+
+Batch: one independent batch of each layer per replicate (3 replicates). Coupons coated from one batch: primer 3, midcoat 5, topcoat 4. Batch size is 30% over the need and is never below the minimum batch.
+
+### Primer (GPTES : TEOS sol-gel, target 7.8 um dry)
+
+| Ingredient | Per batch | Note |
+|---|---|---|
+| GPTES | 3.415 g (3.401 mL) | 0.62 of the silane moles |
+| TEOS | 1.557 g (1.669 mL) | 0.38 of the silane moles |
+| Deionised water | 3.604 g | r = 3 mol per mol Si-OR |
+| Ethanol, absolute | 16.4 g | balance to 25.0 g of sol (10% oxide-equivalent) |
+| Dilute acid | to apparent pH 4.25 | dropwise; record the volume |
+
+Per coupon: dry mass 0.1173 g (balance resolution 0.09% of it at 0.1 mg).
+
+### Midcoat (TiO2 / BaSO4 in acrylic, PVC 0.338, target 205 um dry)
+
+| Ingredient | Per batch | Note |
+|---|---|---|
+| TiO2 rutile | 15.03 g | 0.78 of pigment volume |
+| BaSO4 | 4.49 g | 0.22 of pigment volume |
+| Acrylic emulsion (as supplied) | 19.78 g | assumes 50% solids, replace with the datasheet |
+| Water, dispersion step | 10.51 g | |
+| Dispersant, active | 0.195 g | 1 % on pigment; not in the model |
+| Batch wet mass | 50.0 g | scale-up 1.02x over the coupon need |
+
+Per coupon: dry mass 4.433 g, wet film about 512 um, so 4 coats at <= 150 um wet. PVC/CPVC 0.75 against a scenario CPVC of 0.45.
+
+### Topcoat (MTES : TEOS sol-gel, target 3.9 um dry)
+
+| Ingredient | Per batch | Note |
+|---|---|---|
+| MTES | 4.271 g (4.772 mL) | 0.62 of the silane moles |
+| TEOS | 3.094 g (3.316 mL) | 0.38 of the silane moles |
+| Deionised water | 7.094 g | r = 3 |
+| Ethanol, absolute | 10.5 g | balance to 25.0 g of sol |
+| Dilute acid | to apparent pH 4.25 | dropwise; record the volume |
+
+Per coupon: dry mass 0.0581 g. **A 0.01 g balance reads this to 17%: use a 0.1 mg balance.**
+
+## SP-031 (balanced)
+
+Batch: one independent batch of each layer per replicate (3 replicates). Coupons coated from one batch: primer 3, midcoat 5, topcoat 4. Batch size is 30% over the need and is never below the minimum batch.
+
+### Primer (GPTES : TEOS sol-gel, target 11.6 um dry)
+
+| Ingredient | Per batch | Note |
+|---|---|---|
+| GPTES | 3.681 g (3.666 mL) | 0.73 of the silane moles |
+| TEOS | 1.002 g (1.074 mL) | 0.27 of the silane moles |
+| Deionised water | 3.183 g | r = 3 mol per mol Si-OR |
+| Ethanol, absolute | 17.1 g | balance to 25.0 g of sol (10% oxide-equivalent) |
+| Dilute acid | to apparent pH 4.25 | dropwise; record the volume |
+
+Per coupon: dry mass 0.1744 g (balance resolution 0.06% of it at 0.1 mg).
+
+### Midcoat (TiO2 / BaSO4 in acrylic, PVC 0.310, target 175 um dry)
+
+| Ingredient | Per batch | Note |
+|---|---|---|
+| TiO2 rutile | 13.85 g | 0.76 of pigment volume |
+| BaSO4 | 4.67 g | 0.24 of pigment volume |
+| Acrylic emulsion (as supplied) | 21.33 g | assumes 50% solids, replace with the datasheet |
+| Water, dispersion step | 9.97 g | |
+| Dispersant, active | 0.185 g | 1 % on pigment; not in the model |
+| Batch wet mass | 50.0 g | scale-up 1.23x over the coupon need |
+
+Per coupon: dry mass 3.642 g, wet film about 433 um, so 3 coats at <= 150 um wet. PVC/CPVC 0.69 against a scenario CPVC of 0.45.
+
+### Topcoat (MTES : TEOS sol-gel, target 9.7 um dry)
+
+| Ingredient | Per batch | Note |
+|---|---|---|
+| MTES | 2.891 g (3.230 mL) | 0.41 of the silane moles |
+| TEOS | 4.895 g (5.247 mL) | 0.59 of the silane moles |
+| Deionised water | 7.708 g | r = 3 |
+| Ethanol, absolute | 9.5 g | balance to 25.0 g of sol |
+| Dilute acid | to apparent pH 4.25 | dropwise; record the volume |
+
+Per coupon: dry mass 0.1453 g. **A 0.01 g balance reads this to 7%: use a 0.1 mg balance.**
+
+## SP-046 (low_cost)
+
+Batch: one independent batch of each layer per replicate (3 replicates). Coupons coated from one batch: primer 3, midcoat 5, topcoat 4. Batch size is 30% over the need and is never below the minimum batch.
+
+### Primer (GPTES : TEOS sol-gel, target 4.7 um dry)
+
+| Ingredient | Per batch | Note |
+|---|---|---|
+| GPTES | 3.445 g (3.432 mL) | 0.63 of the silane moles |
+| TEOS | 1.492 g (1.600 mL) | 0.37 of the silane moles |
+| Deionised water | 3.555 g | r = 3 mol per mol Si-OR |
+| Ethanol, absolute | 16.5 g | balance to 25.0 g of sol (10% oxide-equivalent) |
+| Dilute acid | to apparent pH 4.25 | dropwise; record the volume |
+
+Per coupon: dry mass 0.0704 g (balance resolution 0.14% of it at 0.1 mg).
+
+### Midcoat (TiO2 / BaSO4 in acrylic, PVC 0.163, target 104 um dry)
+
+| Ingredient | Per batch | Note |
+|---|---|---|
+| TiO2 rutile | 7.93 g | 0.68 of pigment volume |
+| BaSO4 | 3.99 g | 0.32 of pigment volume |
+| Acrylic emulsion (as supplied) | 31.54 g | assumes 50% solids, replace with the datasheet |
+| Water, dispersion step | 6.42 g | |
+| Dispersant, active | 0.119 g | 1 % on pigment; not in the model |
+| Batch wet mass | 50.0 g | scale-up 2.54x over the coupon need |
+
+Per coupon: dry mass 1.675 g, wet film about 238 um, so 2 coats at <= 150 um wet. PVC/CPVC 0.36 against a scenario CPVC of 0.45.
+
+### Topcoat (MTES : TEOS sol-gel, target 6.1 um dry)
+
+| Ingredient | Per batch | Note |
+|---|---|---|
+| MTES | 5.315 g (5.939 mL) | 0.78 of the silane moles |
+| TEOS | 1.730 g (1.855 mL) | 0.22 of the silane moles |
+| Deionised water | 6.629 g | r = 3 |
+| Ethanol, absolute | 11.3 g | balance to 25.0 g of sol |
+| Dilute acid | to apparent pH 4.25 | dropwise; record the volume |
+
+Per coupon: dry mass 0.0911 g. **A 0.01 g balance reads this to 11%: use a 0.1 mg balance.**
+
+## What the model review changes for the lab
+
+See `docs/lab/digital-review.md`. In short: the model cannot tell you the contact angle or the primer/topcoat crack limit; the lab is where these are decided, so the workbook measures them first and compares with the model afterwards.
+
+## Coupon design
+
+3 candidates x {C2, C3, C4} + C0 bare + C1 commercial = 11 conditions, 3 replicates. Each replicate uses its own batch of every layer, so the three replicates are independent in the batch as well as in the coupon. Set A (33 coupons): all non-destructive tests, adhesion last. Set B (24 coupons: C0, C1, C3, C4 of each candidate): corrosion. 6 spares, 63 coupons in all. Coupon numbers, replicate and blind codes are randomised with seed 20261203 and fixed in the workbook.
+
+## Open items (the pack cannot close these)
+
+1. **Binder**: the acrylic emulsion is not chosen. Its solids, density and any thickener or coalescent come from its datasheet (BLOCKED-11 stays open for the binder).
+2. **C1 product**: the commercial control must be a product you can buy in Indonesia; the model's C1 is a US datasheet (BLOCKED-17).
+3. **Aluminium sheet**: alloy, finish, any mill oil or lacquer, and the sheet supplier's advice on surface preparation.
+4. **Pot life, pre-hydrolysis time and cure times** of the sols are not in the model; they come out of the first batch and are then frozen.
+5. **Adhesion method**: ASTM D3359 method B is written for thin films; decide the method for 120-220 um stacks before coating.
+6. **Balance**: a 0.1 mg balance is needed for the gravimetric thickness of the thin layers.
+7. **Prices**: relative cost index only (BLOCKED-4).
+
+## Sources of the constants
+
+Silane molar masses and densities: Sigma-Aldrich catalogue entries 50059 (GPTES), 86578 and 131903 (TEOS), 818819 (MTES). Rutile density: CPM Industries R-500/R-602, Kronos 2190 datasheets. BaSO4 density: NOAA CAMEO Chemicals and the CAMEO wiki entry for blanc fixe. Binder solids and polymer density: assumed (acrylic roof-coating latexes found at 55 % solids: Arkema ENCOR Flex 1361, BASF Acronal 4848). All read through search results on 2026-12-03 and listed with status in `configs/lab_recipe.yaml`; replace them with the certificates of analysis of the lots used.

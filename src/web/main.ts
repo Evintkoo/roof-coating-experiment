@@ -27,6 +27,7 @@ import {
   type DayPlayer,
   mountDayPlayer,
 } from "./anim/dayPlayer"
+import { type ImpactPanel, mountImpactPanel } from "./anim/impactPanel"
 import { browserLoop, type Loop, testHooksEnabled } from "./anim/loop"
 import { mountPhysicsPanel, type PhysicsPanel } from "./anim/physicsPanel"
 import { mountScreeningPanel, type Panel } from "./anim/screeningPanel"
@@ -116,6 +117,13 @@ declare global {
       tweening: () => number
       sweep: () => ReturnType<SweepPanel["state"]> | null
       sweepKill: (id: number) => void
+      impact: () => ReturnType<ImpactPanel["state"]> | null
+      impactKill: (id: number) => void
+      impactStats: () => {
+        created: number
+        terminated: number
+        live: number
+      } | null
       sweepStats: () => {
         created: number
         terminated: number
@@ -360,6 +368,7 @@ type Watch = {
   player(): DayPlayer | null
   panel: Panel | null
   sweep(): SweepPanel | null
+  impact(): ImpactPanel | null
   physics(): PhysicsPanel | null
 }
 
@@ -421,6 +430,27 @@ function initWatch(): Watch {
       log: wlog,
     })
   }
+  const ensureImpact = (): void => {
+    const root = document.querySelector<HTMLElement>("[data-watch-impact]")
+    if (impact || !root) return
+    const ctx = contextFromJson(D.ctxJson)
+    impact = mountImpactPanel(root, {
+      ctx,
+      ctxJson: D.ctxJson,
+      workerUrl: URL.createObjectURL(
+        new Blob([D.workerSrc], { type: "text/javascript" }),
+      ),
+      variables: sweepVariables(ctx.ranges, ctx.weather).filter(
+        (v) => v.group === "design",
+      ),
+      live: () =>
+        lastInputs ?? defaultLiveState(ctx.ranges, ctx.weather).inputs,
+      controls: () => lastResult?.r.controls ?? null,
+      loop,
+      inline: inlineSweepLane,
+      log: wlog,
+    })
+  }
   const ensurePhysics = (): void => {
     const host = document.getElementById("watch-tabs-panel-physics")
     if (physics || !host) return
@@ -456,6 +486,8 @@ function initWatch(): Watch {
     compare?.setOpen(open && tab === "compare")
     if (open && tab === "sweep") ensureSweep()
     sweep?.setOpen(open && tab === "sweep")
+    if (open && tab === "impact") ensureImpact()
+    impact?.setOpen(open && tab === "impact")
     if (open && tab === "physics") ensurePhysics()
     physics?.setOpen(open && tab === "physics")
   }
@@ -465,6 +497,7 @@ function initWatch(): Watch {
   let player: DayPlayer | null = null
   let compare: ComparePanel | null = null
   let sweep: SweepPanel | null = null
+  let impact: ImpactPanel | null = null
   let physics: PhysicsPanel | null = null
   let lastResult: { r: LiveResult; inputs: LiveInputs } | null = null
   let lastInputs: LiveInputs | null = null
@@ -478,6 +511,7 @@ function initWatch(): Watch {
     tweens,
     panel: null,
     sweep: () => sweep,
+    impact: () => impact,
     physics: () => physics,
     player: () => player,
     stopGlide: (key) => tweens.stop(key),
@@ -521,6 +555,7 @@ function initWatch(): Watch {
       if (k !== lastKey) {
         lastKey = k
         sweep?.liveChanged()
+        impact?.liveChanged()
       }
     },
     onFail(text) {
@@ -1096,6 +1131,9 @@ if (testHooksEnabled(location.hash))
     sweep: () => watch.sweep()?.state() ?? null,
     sweepKill: (id) => watch.sweep()?.killLane(id),
     sweepStats: () => watch.sweep()?.poolStats() ?? null,
+    impact: () => watch.impact()?.state() ?? null,
+    impactKill: (id) => watch.impact()?.killLane(id),
+    impactStats: () => watch.impact()?.poolStats() ?? null,
     physics: () => watch.physics()?.state() ?? null,
     physicsKill: () => watch.physics()?.killLane(),
     physicsStep: (n) => watch.physics()?.step(n),

@@ -12,6 +12,7 @@ import { esc } from "../../web/design/html"
 import { disclosure } from "../../web/design/molecules/disclosure"
 import { watchCompare } from "../../web/design/organisms/watchCompare"
 import { watchDay } from "../../web/design/organisms/watchDay"
+import { watchImpact } from "../../web/design/organisms/watchImpact"
 import { watchPhysics } from "../../web/design/organisms/watchPhysics"
 import { watchScreening } from "../../web/design/organisms/watchScreening"
 import { watchSweep } from "../../web/design/organisms/watchSweep"
@@ -44,7 +45,7 @@ export const watchSection: ReportSection = {
     })
     const screening = disclosure({
       summary:
-        "More ways to watch: screening, controls, one variable at a time, live physics",
+        "More ways to watch: screening, controls, one variable at a time, ingredient impact, live physics",
       level: "detail",
       id: "details-screening",
     })(
@@ -62,6 +63,12 @@ export const watchSection: ReportSection = {
           sweep: watchSweep({
             variables: sweepVariables(i.ctx.ranges, i.ctx.weather),
             selected: "midcoat_dft_um",
+            state: "idle",
+          }),
+          impact: watchImpact({
+            variables: sweepVariables(i.ctx.ranges, i.ctx.weather)
+              .filter((v) => v.group === "design")
+              .map(({ key, label, unit }) => ({ key, label, unit })),
             state: "idle",
           }),
           physics: watchPhysics(

@@ -25,7 +25,8 @@ export const DESIGN_REPORT_FAST: DesignReportScale = { tier: "fast" }
 export const DESIGN_REPORT_PROOF: DesignReportScale = { tier: "proof" }
 
 /** Frozen by the plan 06 Task 1 spike (docs/spikes/plan-06.md), never edited. */
-export const T_PAGE_PX = 9000
+// owner decision 2026-12-03: 9 100 since two honesty lines joined the Limits list (see compareBrowser.ts)
+export const T_PAGE_PX = 9100
 export const T_SIZE_MIB = 8
 const T_TAP_PX = 44
 const PER_TEST_MS = 90_000
