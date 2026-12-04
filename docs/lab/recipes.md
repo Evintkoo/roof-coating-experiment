@@ -168,6 +168,12 @@ Decided here (2026-12-04, from search results; see Procedure L0 to L2c in the wo
 Cannot be closed from a desk (preflight P0 stops the work until each is done):
 
 1. Ask for a small lot and the datasheet: BASF Indonesia (dispersions and resins page exists, no local listing or price found for Acronal 4848); Propan Raya (HPR-980 brochure and distributor contact on propanraya.com, no marketplace listing found); a 3003 sheet seller (asking for alloy, temper, mill finish, mill certificate). HPR-980 reflectance and density are not in its datasheet.
+Where the base materials come from (search results of 2026-12-04, nothing verified by an order):
+
+- **Silanes (GPTES, TEOS, MTES)**: Merck/Sigma-Aldrich lists MTES (818819) in its Indonesia catalogue; use the same catalogue numbers as the constants. Bulk offers found were Indian (TEOS technical grade about INR 220 to 230 per kg in 190 kg drums), too large for coupons.
+- **Acrylic emulsion**: no Indonesian bulk seller found. Pure acrylic emulsion is offered in 50 to 220 kg drums from India (INR 90 to 135 per kg) and by Chemzip (46 to 52 % solids), and Dow sells Primal EC-4811 for elastomeric roof coatings. For a lab batch of about 100 g, ask BASF Indonesia or a local paint-raw-material distributor for a sample of any pure-acrylic roof-coating emulsion; the workbook takes its solids and density from the L0 measurement, so the recipe masses follow whichever emulsion arrives.
+- **TiO2 rutile, BaSO4**: not searched for in Indonesia; any paint-grade rutile and blanc fixe with a certificate of analysis will do, the workbook takes their densities from Inputs.
+
 2. A 0.1 mg balance for the gravimetric thickness of the thin layers.
 3. Prices: relative cost index only (BLOCKED-4).
 4. The model's C1 stays a US datasheet product (BLOCKED-17); the lab C1 is HPR-980.
