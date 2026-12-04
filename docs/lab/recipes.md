@@ -161,13 +161,13 @@ Decided here (2026-12-04, from search results; see Procedure L0 to L2c in the wo
 
 - **Binder**: BASF Acronal 4848 (acrylic dispersion for elastomeric roof coatings): solids about 55 %, Tg -24 C, viscosity 200 cps (BASF Brilliance Roof brochure). Density and polymer density are measured on the lot bought (L0 formula), not assumed.
 - **C1**: Propan Heatproof HPR-980, applied per its datasheet (3 coats or more, 300 to 600 um dry, recoat 2 h at 30 C). Its reflectance is the maker's claim.
-- **Aluminium sheet**: AA 3105 or AA 3003, mill finish; cleaned per ASTM D1730 practice (solvent wipe, inhibited alkaline wash, deionised rinse, water-break test).
+- **Aluminium sheet**: AA 3003 mill finish (Indonesian listings found for 3003 and 1100 sheet on indotrading.com, e.g. 1100 at 0.7 mm, 1 m x 2 m, IDR 310,000 ex-VAT, and 3003 at 0.6 mm in rolls; no 3105 sheet listing found, so 3105 is dropped); cleaned per ASTM D1730 practice (solvent wipe, inhibited alkaline wash, deionised rinse, water-break test).
 - **Adhesion**: ASTM D3359 Method A (X-cut) on every coated coupon.
 - **Pot life, pre-hydrolysis time and cure times** of the sols: found on a pilot batch of each sol before the replicates are coated, then frozen (L1, L3).
 
 Cannot be closed from a desk (preflight P0 stops the work until each is done):
 
-1. Confirm the three products and the sheet are on sale in Indonesia and save their datasheets. Not found online for Acronal 4848; HPR-980 reflectance and density are not in its datasheet.
+1. Ask for a small lot and the datasheet: BASF Indonesia (dispersions and resins page exists, no local listing or price found for Acronal 4848); Propan Raya (HPR-980 brochure and distributor contact on propanraya.com, no marketplace listing found); a 3003 sheet seller (asking for alloy, temper, mill finish, mill certificate). HPR-980 reflectance and density are not in its datasheet.
 2. A 0.1 mg balance for the gravimetric thickness of the thin layers.
 3. Prices: relative cost index only (BLOCKED-4).
 4. The model's C1 stays a US datasheet product (BLOCKED-17); the lab C1 is HPR-980.

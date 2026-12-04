@@ -27,4 +27,4 @@ scenario constants and has not been run in a lab.
 
 ## Decisions of 2026-12-04
 
-Binder (BASF Acronal 4848), C1 (Propan Heatproof HPR-980), sheet (AA 3105 or 3003, mill finish), cleaning (ASTM D1730 practice) and adhesion method (ASTM D3359 Method A) are fixed in the Procedure sheet and `recipes.md`. They come from search results, not from datasheets I could open; the list of what only the lab can close is in `recipes.md`, section Open items.
+Binder (BASF Acronal 4848), C1 (Propan Heatproof HPR-980), sheet (AA 3003, mill finish), cleaning (ASTM D1730 practice) and adhesion method (ASTM D3359 Method A) are fixed in the Procedure sheet and `recipes.md`. They come from search results, not from datasheets I could open; the list of what only the lab can close is in `recipes.md`, section Open items.
