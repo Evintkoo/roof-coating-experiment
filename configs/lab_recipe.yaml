@@ -127,10 +127,10 @@ materials:
     }
   binder_emulsion_solids:
     {
-      value: 0.50,
+      value: 0.55,
       unit: mass fraction,
-      status: scenario,
-      source: "assumed. Search found acrylic roof-coating latexes at 55 % solids (Arkema ENCOR Flex 1361, BASF Acronal 4848); take the value from the datasheet of the emulsion bought",
+      status: literature,
+      source: "working choice BASF Acronal 4848 (acrylic dispersion for elastomeric roof coatings): solids ca. 55 % in the BASF Mexico TDS as seen in a search result (the PDF itself returned 403 and was not read). Whether it is sold in Indonesia is not verified; replace with the datasheet of the emulsion bought",
     }
   m_gptes:
     {

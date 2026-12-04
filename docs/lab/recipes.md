@@ -44,14 +44,14 @@ Per coupon: dry mass 0.1173 g (balance resolution 0.09% of it at 0.1 mg).
 
 | Ingredient | Per batch | Note |
 |---|---|---|
-| TiO2 rutile | 15.03 g | 0.78 of pigment volume |
-| BaSO4 | 4.49 g | 0.22 of pigment volume |
-| Acrylic emulsion (as supplied) | 19.78 g | assumes 50% solids, replace with the datasheet |
-| Water, dispersion step | 10.51 g | |
-| Dispersant, active | 0.195 g | 1 % on pigment; not in the model |
-| Batch wet mass | 50.0 g | scale-up 1.02x over the coupon need |
+| TiO2 rutile | 15.59 g | 0.78 of pigment volume |
+| BaSO4 | 4.66 g | 0.22 of pigment volume |
+| Acrylic emulsion (as supplied) | 18.65 g | assumes 55% solids, replace with the datasheet |
+| Water, dispersion step | 10.90 g | |
+| Dispersant, active | 0.202 g | 1 % on pigment; not in the model |
+| Batch wet mass | 50.0 g | scale-up 1.06x over the coupon need |
 
-Per coupon: dry mass 4.433 g, wet film about 512 um, so 4 coats at <= 150 um wet. PVC/CPVC 0.75 against a scenario CPVC of 0.45.
+Per coupon: dry mass 4.433 g, wet film about 485 um, so 4 coats at <= 150 um wet. PVC/CPVC 0.75 against a scenario CPVC of 0.45.
 
 ### Topcoat (MTES : TEOS sol-gel, target 3.9 um dry)
 
@@ -85,14 +85,14 @@ Per coupon: dry mass 0.1744 g (balance resolution 0.06% of it at 0.1 mg).
 
 | Ingredient | Per batch | Note |
 |---|---|---|
-| TiO2 rutile | 13.85 g | 0.76 of pigment volume |
-| BaSO4 | 4.67 g | 0.24 of pigment volume |
-| Acrylic emulsion (as supplied) | 21.33 g | assumes 50% solids, replace with the datasheet |
-| Water, dispersion step | 9.97 g | |
-| Dispersant, active | 0.185 g | 1 % on pigment; not in the model |
-| Batch wet mass | 50.0 g | scale-up 1.23x over the coupon need |
+| TiO2 rutile | 14.41 g | 0.76 of pigment volume |
+| BaSO4 | 4.85 g | 0.24 of pigment volume |
+| Acrylic emulsion (as supplied) | 20.17 g | assumes 55% solids, replace with the datasheet |
+| Water, dispersion step | 10.37 g | |
+| Dispersant, active | 0.193 g | 1 % on pigment; not in the model |
+| Batch wet mass | 50.0 g | scale-up 1.28x over the coupon need |
 
-Per coupon: dry mass 3.642 g, wet film about 433 um, so 3 coats at <= 150 um wet. PVC/CPVC 0.69 against a scenario CPVC of 0.45.
+Per coupon: dry mass 3.642 g, wet film about 409 um, so 3 coats at <= 150 um wet. PVC/CPVC 0.69 against a scenario CPVC of 0.45.
 
 ### Topcoat (MTES : TEOS sol-gel, target 9.7 um dry)
 
@@ -126,14 +126,14 @@ Per coupon: dry mass 0.0704 g (balance resolution 0.14% of it at 0.1 mg).
 
 | Ingredient | Per batch | Note |
 |---|---|---|
-| TiO2 rutile | 7.93 g | 0.68 of pigment volume |
-| BaSO4 | 3.99 g | 0.32 of pigment volume |
-| Acrylic emulsion (as supplied) | 31.54 g | assumes 50% solids, replace with the datasheet |
-| Water, dispersion step | 6.42 g | |
-| Dispersant, active | 0.119 g | 1 % on pigment; not in the model |
-| Batch wet mass | 50.0 g | scale-up 2.54x over the coupon need |
+| TiO2 rutile | 8.41 g | 0.68 of pigment volume |
+| BaSO4 | 4.24 g | 0.32 of pigment volume |
+| Acrylic emulsion (as supplied) | 30.41 g | assumes 55% solids, replace with the datasheet |
+| Water, dispersion step | 6.81 g | |
+| Dispersant, active | 0.126 g | 1 % on pigment; not in the model |
+| Batch wet mass | 50.0 g | scale-up 2.70x over the coupon need |
 
-Per coupon: dry mass 1.675 g, wet film about 238 um, so 2 coats at <= 150 um wet. PVC/CPVC 0.36 against a scenario CPVC of 0.45.
+Per coupon: dry mass 1.675 g, wet film about 221 um, so 2 coats at <= 150 um wet. PVC/CPVC 0.36 against a scenario CPVC of 0.45.
 
 ### Topcoat (MTES : TEOS sol-gel, target 6.1 um dry)
 
@@ -157,9 +157,9 @@ See `docs/lab/digital-review.md`. In short: the model cannot tell you the contac
 
 ## Open items (the pack cannot close these)
 
-1. **Binder**: the acrylic emulsion is not chosen. Its solids, density and any thickener or coalescent come from its datasheet (BLOCKED-11 stays open for the binder).
-2. **C1 product**: the commercial control must be a product you can buy in Indonesia; the model's C1 is a US datasheet (BLOCKED-17).
-3. **Aluminium sheet**: alloy, finish, any mill oil or lacquer, and the sheet supplier's advice on surface preparation.
+1. **Binder**: working choice BASF Acronal 4848 (55 % solids from its datasheet as seen in a search result; the PDF was not opened). Not verified as sold in Indonesia. Polymer density (1.10 g/cm3) is still an assumption; take it and any thickener or coalescent from the datasheet of the emulsion bought (BLOCKED-11 stays open for the binder until then).
+2. **C1 product**: working choice Propan Heatproof HPR-980 (Indonesian brochure, tintable, sold as heat-reflective; its reflectance is the maker's claim, not tested). Confirm it is on sale and save the datasheet; the model's C1 stays a US datasheet (BLOCKED-17).
+3. **Aluminium sheet**: working choice AA 3105 or AA 3003, mill finish (the alloys Indonesian producer Alumindo lists for roofing sheet). Whether the lot carries mill oil or lacquer, and the supplier's surface preparation (alkaline degrease then rinse is usual practice, not verified here), must be documented before coating.
 4. **Pot life, pre-hydrolysis time and cure times** of the sols are not in the model; they come out of the first batch and are then frozen.
 5. **Adhesion method**: ASTM D3359 method B is written for thin films; decide the method for 120-220 um stacks before coating.
 6. **Balance**: a 0.1 mg balance is needed for the gravimetric thickness of the thin layers.

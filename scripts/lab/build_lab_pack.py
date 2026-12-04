@@ -577,7 +577,7 @@ def build(run: Path, out: Path):
         "Sheets: Inputs, Candidates, R_* (recipe per candidate), Coupons (63 coupons, randomised, with blind codes), Blind_key, Batch_Primer/Midcoat/Topcoat, Results, Compare, Gates, Tests, Procedure, Safety, Deviations.",
         "Colours: blue text on yellow = a cell you enter or may change; red fill on Inputs = scenario status (assumed, not sourced).",
         "Design: 3 candidates x {C2, C3, C4} + C0 + C1 = 11 conditions; 3 replicates, each replicate from its own independent batch of every layer; set A (performance, adhesion last) and set B (corrosion: C0, C1, C3, C4).",
-        "Controls (blueprint 1.4): C0 bare aluminium, C1 commercial reflective coating (product to be named in preflight), C2 primer + midcoat, C3 midcoat + topcoat, C4 full system.",
+        "Controls (blueprint 1.4): C0 bare aluminium, C1 commercial reflective coating (working choice Propan Heatproof HPR-980, an Indonesian tintable heat-reflective roof coating; confirm it is on sale, save its datasheet), C2 primer + midcoat, C3 midcoat + topcoat, C4 full system.",
         "Open before the first coupon is coated: see Procedure step P0 and docs/lab/recipes.md section 'Open items'.",
     ]
     for i, t in enumerate(lines, 1):
@@ -682,9 +682,9 @@ def write_markdown(path, run, meta, cands, k, py, counts, coupons):
       "Set A (33 coupons): all non-destructive tests, adhesion last. Set B (24 coupons: C0, C1, C3, C4 of each candidate): corrosion. 6 spares, 63 coupons in all. "
       "Coupon numbers, replicate and blind codes are randomised with seed {} and fixed in the workbook.\n".format(SEED))
     w("## Open items (the pack cannot close these)\n")
-    w("1. **Binder**: the acrylic emulsion is not chosen. Its solids, density and any thickener or coalescent come from its datasheet (BLOCKED-11 stays open for the binder).")
-    w("2. **C1 product**: the commercial control must be a product you can buy in Indonesia; the model's C1 is a US datasheet (BLOCKED-17).")
-    w("3. **Aluminium sheet**: alloy, finish, any mill oil or lacquer, and the sheet supplier's advice on surface preparation.")
+    w("1. **Binder**: working choice BASF Acronal 4848 (55 % solids from its datasheet as seen in a search result; the PDF was not opened). Not verified as sold in Indonesia. Polymer density (1.10 g/cm3) is still an assumption; take it and any thickener or coalescent from the datasheet of the emulsion bought (BLOCKED-11 stays open for the binder until then).")
+    w("2. **C1 product**: working choice Propan Heatproof HPR-980 (Indonesian brochure, tintable, sold as heat-reflective; its reflectance is the maker's claim, not tested). Confirm it is on sale and save the datasheet; the model's C1 stays a US datasheet (BLOCKED-17).")
+    w("3. **Aluminium sheet**: working choice AA 3105 or AA 3003, mill finish (the alloys Indonesian producer Alumindo lists for roofing sheet). Whether the lot carries mill oil or lacquer, and the supplier's surface preparation (alkaline degrease then rinse is usual practice, not verified here), must be documented before coating.")
     w("4. **Pot life, pre-hydrolysis time and cure times** of the sols are not in the model; they come out of the first batch and are then frozen.")
     w("5. **Adhesion method**: ASTM D3359 method B is written for thin films; decide the method for 120-220 um stacks before coating.")
     w("6. **Balance**: a 0.1 mg balance is needed for the gravimetric thickness of the thin layers.")
