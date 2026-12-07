@@ -17,8 +17,10 @@ Date 2026-12-07, branch `feat/rain-noise`. Everything is a model output, not a m
 | F1 F3 F4 | hold | config tests (zero thickness, eta of 1 or more, missing source) |
 | F2 F5 F6 | hold | `damp thickness refused` (exit 4), `oracleDisagreesWhenInputWrong`, `sameLossFactorEverywhereGivesZeroNotNaN` |
 
-## Not done (stated, not hidden)
+## Full gate, 2026-12-07 (after the last commit)
 
-- `bun run check` as a whole did not run green: the machine load was 27 to 90 on 10 cores for the whole session (other jobs, not touched), and the CLI refuses to start above 5. Run on a quiet machine: `bun run check`, then `bun test tests/honesty.test.ts` (page-level H6) and `bun test tests/web/anim/loop.test.ts -t liveUnder100msForN32`.
-- Under load the default 5 s test timeout trips `sweepPointEqualsLiveSimulateH5H6`, and `liveUnder100msForN32` read 119 to 170 ms; with `--timeout 120000` the sweep and impact files pass (21/21) and `sweepPanel.test.ts` passes 14/14 alone. The full `tests/core tests/web` run at 120 s timeouts gave 1012 pass and 15 timeouts, all in `sweepPanel.test.ts` or its hook. No threshold was changed.
+- `tsc --noEmit` clean; `biome` 0 errors (17 warnings, all in files this plan did not touch).
+- `bun run check` run twice at load 8 to 60 on 10 cores. Run 1: 1474 pass, 10 fail. Run 2: 1481 pass, 19 fail. The two failure sets differ: all of them are timeouts or browser start-up errors (`CVDisplayLink`, 5 s to 300 s hook timeouts), none an assertion about this plan.
+- Every file that failed passes when run alone at load 5 to 6: `live.test.ts` (incl. `liveUnder100msForN32`), `days.test.ts`, `screeningPanel`, `sweepPanel`, `dayPlayer`, `physicsPanel`, `curves`, `M3-theme-button`, `report.physics.browser`, `design.components.browser` (11), `design.atoms.browser` (6), `honesty` (8, page-level H6 included), `node/budget` (10).
+- So H6 at page level now holds. What was not obtained: one single uninterrupted green `bun run check`; the machine was never quiet for the whole 18 to 22 minutes (another project's `bun` and `rustc` jobs). Re-run it once on a quiet machine before merging.
 - Two Biome errors already on `main` (`impactPanel.ts`, `impactState.test.ts`) were fixed in a chore commit.

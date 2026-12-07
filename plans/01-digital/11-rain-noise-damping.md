@@ -4,7 +4,7 @@ Part 1 is the plan; Part 2 is the test specification (stubs, at the end). Builds
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** 🚧 WIP, 2026-12-07: built on branch `feat/rain-noise` (config, model, oracle fixture, `Outcome` field, eighth Impact output, lab pack `docs/lab/rain-noise.*`); H1 to H5, H7, H8 hold, H6 page level and the full gate wait for a quiet machine, H9 is the owner's bench test. See `docs/proofs/plan-11.md`. Sheet 0.5 mm confirmed by the owner.
+**Status:** 🚧 WIP, 2026-12-07: built on branch `feat/rain-noise` (config, model, oracle fixture, `Outcome` field, eighth Impact output, lab pack `docs/lab/rain-noise.*`); H1 to H5, H7, H8 hold, H6 page level holds (run alone); one uninterrupted green `bun run check` still waits for a quiet machine, H9 is the owner's bench test. See `docs/proofs/plan-11.md`. Sheet 0.5 mm confirmed by the owner.
 
 **Goal:** Say, with a labelled model proxy and a lab test that can disagree with it, how much a damping treatment lowers the sound of rain on the aluminium sheet, and what the coating stack alone already does.
 
