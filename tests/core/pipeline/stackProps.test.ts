@@ -445,3 +445,43 @@ test("rainNoiseStaysOffTheCsvPath", () => {
       "rain_noise",
     )
 })
+
+// ---- plan 12: the underside damping coat enters the live result (a candidate with no damp_um is the plan 11 behaviour) ----
+
+test("undersideDampCoatEntersRainNoise", () => {
+  const c = cand(1)
+  const s = scenarioFrom(1000, 35, 1, ctx.weather)
+  const none = evaluate(c, s, CONTROL_LAYERS.C4, ctx)
+  expect(evaluate({ ...c, damp_um: 0 }, s, CONTROL_LAYERS.C4, ctx)).toEqual(
+    none,
+  )
+  const withCoat = evaluate({ ...c, damp_um: 1000 }, s, CONTROL_LAYERS.C4, ctx)
+  // independent route: the beam model called directly on the same three layers
+  const dft = c.primer_dft_um + c.midcoat_dft_um + c.topcoat_dft_um
+  const { sheet, top, under } = beamsFromConfig(ctx.acoustic, dft, 1000)
+  expect(withCoat.rain_noise_change_db).toBe(
+    rainNoiseChangeDb(sheet.eta, compositeEta(sheet, top, under)),
+  )
+  expect(withCoat.rain_noise_change_db).toBeLessThan(
+    none.rain_noise_change_db - 10,
+  )
+  // nothing else about the candidate moves: only the acoustic field differs
+  expect({ ...withCoat, rain_noise_change_db: 0 }).toEqual({
+    ...none,
+    rain_noise_change_db: 0,
+  })
+})
+
+test("dampCoatOutsideItsRangeIsRefused", () => {
+  const c = cand(1)
+  const s = scenarioFrom(1000, 35, 1, ctx.weather)
+  for (const bad of [-1, ctx.acoustic.damp.thickness_um.max + 1, Number.NaN]) {
+    let code = 0
+    try {
+      evaluate({ ...c, damp_um: bad }, s, CONTROL_LAYERS.C4, ctx)
+    } catch (e) {
+      code = (e as { code?: number }).code ?? -1
+    }
+    expect(code, String(bad)).toBe(4)
+  }
+})

@@ -233,3 +233,24 @@ test("seriesDrawsAreTheEnsembleTheBandIsMadeOf", () => {
     expect(Math.abs(w.hi - (r.series.hi[i] as number))).toBeLessThan(1e-9)
   }
 }, 60000)
+
+test("undersideDampCoatInLiveInputs", () => {
+  // plan 12: the live inputs carry the coat; 0 or absent is the plan 11 result, the controls never carry it
+  const base = inputsFor(cand, "W3")
+  const plain = liveSimulate(base, ctx, 4, SEED)
+  const zero = liveSimulate({ ...base, acoustic: { damp_um: 0 } }, ctx, 4, SEED)
+  expect(zero.nominal).toEqual(plain.nominal)
+  const coated = liveSimulate(
+    { ...base, acoustic: { damp_um: 1000 } },
+    ctx,
+    4,
+    SEED,
+  )
+  expect(coated.nominal.rain_noise_change_db).toBeLessThan(
+    plain.nominal.rain_noise_change_db - 10,
+  )
+  expect(coated.nominal.r_solar).toBe(plain.nominal.r_solar)
+  expect(coated.nominal.t_max_c).toBe(plain.nominal.t_max_c)
+  expect(coated.controls.C0.rain_noise_change_db).toBe(0)
+  expect(coated.controls.C1.rain_noise_change_db).toBeNaN()
+})

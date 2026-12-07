@@ -38,7 +38,7 @@ export type StackProps = {
   delam_proxy: number
   cost_proxy: number
   gel_time_rel: number
-  /** PROXY (plan 11): change in rain-noise level against the bare sheet, dB, negative = quieter; coating stack only. */
+  /** PROXY (plan 11): change in rain-noise level against the bare sheet, dB, negative = quieter; coating stack, plus the underside damping coat when the live inputs set one (plan 12). */
   rain_noise_change_db: number
   spectrum: Float64Array | null
 }
@@ -57,7 +57,9 @@ export type Outcome = {
   t_surface_k?: Float64Array
 }
 
-type CandidateInput = Omit<DesignRow, "candidate_id"> & Partial<{ ph: number }>
+/** `damp_um` (plan 12): thickness of the free damping coat on the underside, 0 or absent for none; only the live inputs set it. */
+type CandidateInput = Omit<DesignRow, "candidate_id"> &
+  Partial<{ ph: number; damp_um: number }>
 type Weather = Omit<Scenario, "scenario_id">
 
 const M = "stackProps"
@@ -133,9 +135,16 @@ export function stackProps(
       ? wettingBinder(mat)
       : null
 
-  // rain noise (plan 11, D3 + D7): the present layers lumped into one free layer, no underside layer
-  const { sheet, top } = beamsFromConfig(ctx.acoustic, dftM * 1e6, 0)
-  const rainNoise = rainNoiseChangeDb(sheet.eta, compositeEta(sheet, top, null))
+  // rain noise (plan 11 D3 + D7, plan 12): the present layers lumped into one free layer, plus the underside damping coat when set
+  const { sheet, top, under } = beamsFromConfig(
+    ctx.acoustic,
+    dftM * 1e6,
+    c.damp_um ?? 0,
+  )
+  const rainNoise = rainNoiseChangeDb(
+    sheet.eta,
+    compositeEta(sheet, top, under),
+  )
 
   // cost
   const cost = mat.cost

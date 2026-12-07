@@ -18,6 +18,8 @@ export type LiveInputs = {
   ph: number
   layers: Layers
   scenario: { irradiance_w_m2: number; t_air_c: number; wind_m_s: number }
+  /** Plan 12: the underside damping coat. Absent is the same as 0 µm (no coat). */
+  acoustic?: { damp_um: number }
 }
 export type Band = { lo: number; hi: number }
 export type LiveResult = {
@@ -89,7 +91,7 @@ export function liveSimulate(
     inp.scenario.wind_m_s,
     ctx.weather,
   )
-  const cand = { ...inp.design, ph: inp.ph }
+  const cand = { ...inp.design, ph: inp.ph, damp_um: inp.acoustic?.damp_um }
   const mats = drawMaterials(ctx.mat, nDraws, deriveSeed(seed, 100))
   const props: StackProps[] = [
     stackProps(cand, inp.layers, ctx),
@@ -152,7 +154,12 @@ export function liveSimulate(
     spectrum: { nominal: nomSpec, lo: rb.lo, hi: rb.hi },
     controls: {
       C0: thermalOutcomes(
-        [{ sp: stackProps(cand, CONTROL_LAYERS.C0, ctx), s }],
+        [
+          {
+            sp: stackProps({ ...cand, damp_um: 0 }, CONTROL_LAYERS.C0, ctx),
+            s,
+          },
+        ],
         ctx,
         { series: true },
       )[0] as Outcome,
