@@ -4,7 +4,7 @@ Part 1 is the plan; Part 2 is the test specification (stubs, at the end). Builds
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** 🚧 WIP, 2026-12-07: built on branch `feat/rain-noise` (config, model, oracle fixture, `Outcome` field, eighth Impact output, lab pack `docs/lab/rain-noise.*`); H1 to H5, H7, H8 hold, H6 page level holds (run alone); one uninterrupted green `bun run check` still waits for a quiet machine, H9 is the owner's bench test. See `docs/proofs/plan-11.md`. Sheet 0.5 mm confirmed by the owner.
+**Status:** ✅ DONE in code, 2026-12-07: merged and pushed to `main` (`aa183d6`), CI green (static and portable tier). Landed: `configs/acoustic.yaml`, `src/core/models/acoustic.ts`, `Outcome.rain_noise_change_db`, the eighth Impact output, oracle fixture `tests/fixtures/oracle/acoustic.json`, lab pack `docs/lab/rain-noise.md` and `rain-noise-workbook.xlsx`, `docs/proofs/plan-11.md`. H1 to H8 hold on evidence. **H9 (lab acceptance) is open until the bench test is run and its numbers entered in the workbook**: the model result above is a proxy and stays labelled as one until then. One uninterrupted local `bun run check` was not obtained (Chrome tests flaky on the reference Mac, each file passes alone).
 
 **Goal:** Say, with a labelled model proxy and a lab test that can disagree with it, how much a damping treatment lowers the sound of rain on the aluminium sheet, and what the coating stack alone already does.
 

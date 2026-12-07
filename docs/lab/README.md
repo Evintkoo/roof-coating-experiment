@@ -30,3 +30,8 @@ scenario constants and has not been run in a lab.
 ## Decisions of 2026-12-04
 
 Binder (BASF Acronal 4848), C1 (Propan Heatproof HPR-980), sheet (AA 3003, mill finish), cleaning (ASTM D1730 practice) and adhesion method (ASTM D3359 Method A) are fixed in the Procedure sheet and `recipes.md`. They come from search results, not from datasheets I could open; the list of what only the lab can close is in `recipes.md`, section Open items.
+
+## Rain-noise experiment: where the result stands
+
+- Model result (proxy, not a measurement): a 1 mm underside damping coat on SP-031 lowers the rain-noise level by about 12.7 dB against the bare sheet; the coating stack alone by 0.4 to 0.9 dB (`rain-noise.md`).
+- Bench result: none yet. Enter the tap-test loss factors in `Tap_test` and the drip-test levels in `Drip_test` of `rain-noise-workbook.xlsx`; the `Gates` sheet then shows pass, FAIL, repeat run or no data for the plan 11 H9 criteria. A FAIL is a finding about the model, never a reason to edit a constant.
