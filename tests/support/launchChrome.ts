@@ -8,7 +8,12 @@ export async function launchChrome(o: LaunchOptions = {}): Promise<Browser> {
   let last: unknown
   for (let i = 0; i < 3; i++) {
     try {
-      return await chromium.launch({ channel: "chrome", headless: true, ...o })
+      return await chromium.launch({
+        channel: "chrome",
+        headless: true,
+        ...o,
+        args: ["--disable-gpu", ...(o.args ?? [])],
+      })
     } catch (e) {
       last = e
       await new Promise((r) => setTimeout(r, 500 * (i + 1)))
