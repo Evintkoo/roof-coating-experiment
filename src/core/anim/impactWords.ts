@@ -21,6 +21,8 @@ export const OUTPUT_WORDS: Record<ImpactOutput, string> = {
   delam_proxy: "delamination index (proxy)",
   cost_proxy: "relative cost index (not IDR)",
   wetting_theta_deg: "water contact angle (proxy)",
+  rain_noise_change_db:
+    "rain noise change against the bare sheet, coating stack only (proxy, negative = quieter)",
 }
 
 export const bandWord = (share: number): string =>

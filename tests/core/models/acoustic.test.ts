@@ -1,8 +1,9 @@
-import { expect, test } from "bun:test"
+import { afterEach, expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { parse } from "yaml"
 import { parseAcoustic } from "../../../src/core/config"
+import { setEventSink } from "../../../src/core/events"
 import {
   type Beam,
   beamsFromConfig,
@@ -35,6 +36,8 @@ const beam = (hMm: number, eGpa: number, rho: number, eta: number): Beam => ({
   rho,
   eta,
 })
+
+afterEach(() => setEventSink(null))
 
 function exitOf(fn: () => unknown): number {
   try {
@@ -145,4 +148,25 @@ test("bareSheetThroughConfigIsZero", () => {
   expect(
     rainNoiseChangeDb(sheet.eta, compositeEta(sheet, top, under)),
   ).toBeCloseTo(0, 12)
+})
+
+test("failureEventNamesModelAndQuantityOnly", () => {
+  // plan 11 logging: a refused input is one error event with numbers and names, no path, no raw error text
+  const seen: {
+    event: string
+    level: string
+    fields: Record<string, unknown>
+  }[] = []
+  setEventSink((event, level, fields) => seen.push({ event, level, fields }))
+  expect(exitOf(() => beamsFromConfig(ac, 200, -1))).toBe(4)
+  expect(seen.length).toBe(1)
+  expect(seen[0]?.event).toBe("model.out_of_range")
+  expect(seen[0]?.level).toBe("error")
+  expect(seen[0]?.fields).toEqual({
+    model: "acoustic",
+    quantity: "damp_um",
+    value: -1,
+    lo: 0,
+    hi: 3000,
+  })
 })

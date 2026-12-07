@@ -50,6 +50,7 @@ export const PROXY_OUTPUTS: ReadonlySet<ImpactOutput> = new Set([
   "delam_proxy",
   "cost_proxy",
   "wetting_theta_deg",
+  "rain_noise_change_db",
 ])
 
 const pinOf = (s: Selection, key: string): Pin | null =>

@@ -2,10 +2,12 @@
 // the page part (Limits section, forbidden phrases in the built HTML) is added with the builder.
 import { beforeAll, expect, test } from "bun:test"
 import { join } from "node:path"
+import { OUTPUT_WORDS } from "../src/core/anim/impactWords"
 import type { ModelContext } from "../src/core/pipeline/context"
 import { liveSimulate } from "../src/core/pipeline/live"
 import { OVERCLAIM_PATTERN } from "../src/core/report/outline"
 import { loadContext } from "../src/node/context"
+import { RAIN_NOISE_LIMITS } from "../src/web/design/molecules/impactChart"
 import {
   figLiveSpectrum,
   figLiveTofT,
@@ -198,4 +200,26 @@ test("ageingStatementsDoNotContradictAcrossThePage", async () => {
   // a page without the Indonesia section does not point at it as if it were there
   const plain = visibleText((await buildTestReport()).html)
   expect(plain).not.toMatch(/ageing[^.]*not modelled here/i)
+})
+
+test("honestyScanAcoustic", async () => {
+  // plan 11 H6: the rain-noise output is a proxy, says what it leaves out and never claims
+  for (const t of [OUTPUT_WORDS.rain_noise_change_db, RAIN_NOISE_LIMITS])
+    expect(t).not.toMatch(OVERCLAIM_PATTERN)
+  expect(OUTPUT_WORDS.rain_noise_change_db).toContain("proxy")
+  for (const w of [
+    "coating stack only",
+    "temperature and frequency",
+    "heat to the ceiling",
+    "not dB(A)",
+    "no interval",
+  ])
+    expect(RAIN_NOISE_LIMITS).toContain(w)
+  // the scan can fail: a claim in the same place is caught
+  expect(`${RAIN_NOISE_LIMITS} This is the best damping.`).toMatch(
+    OVERCLAIM_PATTERN,
+  )
+  const { html } = await buildTestReport()
+  expect(claimText(html)).not.toMatch(OVERCLAIM_PATTERN)
+  expect(html).toContain("rain_noise_change_db")
 })

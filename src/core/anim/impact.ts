@@ -23,6 +23,7 @@ export const IMPACT_OUTPUTS = [
   "delam_proxy",
   "cost_proxy",
   "wetting_theta_deg",
+  "rain_noise_change_db",
 ] as const
 export type ImpactOutput = (typeof IMPACT_OUTPUTS)[number]
 

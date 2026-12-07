@@ -328,7 +328,8 @@ test("tableIndependentOfArrivalOrder", () => {
   ).toBe(direct)
 })
 
-test("outputsAreTheSeven", () => {
+test("outputsAreTheEight", () => {
+  // plan 11 D1 (owner-approved): rain_noise_change_db joins the seven of plan 10, appended last
   const want: ImpactOutput[] = [
     "r_solar",
     "t_max_c",
@@ -337,6 +338,7 @@ test("outputsAreTheSeven", () => {
     "delam_proxy",
     "cost_proxy",
     "wetting_theta_deg",
+    "rain_noise_change_db",
   ]
   expect([...IMPACT_OUTPUTS]).toEqual(want)
 })

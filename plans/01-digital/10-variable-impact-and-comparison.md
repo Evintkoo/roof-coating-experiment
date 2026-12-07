@@ -4,6 +4,8 @@ Part 1 is the plan; Part 2 is the test specification (stubs, at the end). Builds
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+**Amended by plan 11 (2026-12-07, owner-approved):** the Impact tab has eight outputs, not seven (`rain_noise_change_db`, a PROXY for the coating stack only, appended last); FR-5 "output (7)" reads 8 and the count test `outputsAreTheEight` replaces `outputsAreTheSeven`. Nothing else in this plan changed.
+
 **Status:** ✅ DONE, 2026-12-03 (`docs/proofs/plan-10.md`): the Impact tab (tornado, nine-curve fan, A/B, control gap, plain sentences), the pure core, `T_impact_ms` 1000 and `T_js_kib_impact` 35 frozen. The High level / Technical toggle was dropped by the owner; both layers always show.
 
 **Goal:** For the recipe in the live simulator, measure how much each of the nine ingredient variables moves each output, turn that into a small set of named parameters, animate all nine effects on one shared axis, and let the reader select an output, one variable, a second variable or a control (C0, C1) to compare against, in either a **high-level** or a **technical** reading level chosen by a toggle.

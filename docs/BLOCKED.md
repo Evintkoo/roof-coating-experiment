@@ -128,3 +128,21 @@ Items that cannot be completed digitally. Owner of every entry: Evint. Entries a
 - Reason: the rays are deterministic quotas of the model's band fractions (UV, visible, near infrared) and move on a fixed schedule; they are not photon trajectories and not Mie angular scattering, which the models do not compute. The panel says "Rays show fractions, not photons".
 - Owner: Evint
 - Unblock condition: a decision that a stochastic or angular scattering model is wanted, with its own plan and validation data.
+
+## BLOCKED-22: Constrained-layer damping (foil-faced butyl tape) is not modelled
+
+- Reason: plan 11 models only free-layer damping (a damping coat on the sheet). A foil-faced tape is a constrained layer; its bending maths is sixth order and needs a sourced formula and its own oracle. Lab arm D3 tests it as a datasheet comparator only.
+- Owner: Evint
+- Unblock condition: a sourced constrained-layer formula (for example Ross-Kerwin-Ungar or Mead-Markus from Nashif, Jones and Henderson, read in full) and a decision that it is wanted; then it is a new plan with its own oracle fixture.
+
+## BLOCKED-23: No absolute rain-noise level and no rain box
+
+- Reason: `rain_noise_change_db` is a change against the bare sheet, a PROXY with scenario constants and no interval. An absolute level in dB(A) (ISO 10140-5 rain-box test, heavy-rain setting) needs a rain box, a calibrated sound intensity measurement and the real roof assembly. The lab drip test gives relative levels only.
+- Owner: Evint
+- Unblock condition: access to an accredited rain-noise test (or a rain box) and the sheet or assembly to test; then the proxy can be compared with a measured level and its constants (BLOCKED-1 style) calibrated.
+
+## BLOCKED-24: Underside emissivity and heat to the ceiling are not modelled
+
+- Reason: a layer on the underside of the sheet changes its emissivity (a black bituminous coat raises it; foil-faced tape keeps it low), which changes radiant heat into the space below. The thermal model has no underside emissivity, so the rain-noise output cannot show this trade-off; the Impact view says so.
+- Owner: Evint
+- Unblock condition: an underside emissivity for each damping product (datasheet or measurement) and a decision to add an underside node to the thermal model; then the thermal plan is amended.

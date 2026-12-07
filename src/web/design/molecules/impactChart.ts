@@ -24,8 +24,12 @@ export const OUTPUT_UNIT: Record<ImpactOutput, string> = {
   delam_proxy: "",
   cost_proxy: "units",
   wetting_theta_deg: "°",
+  rain_noise_change_db: "dB",
 }
 export const HONESTY = "Model output, not a measurement"
+/** Plan 11 FR-9: what the rain-noise output leaves out, printed under its chart. */
+export const RAIN_NOISE_LIMITS =
+  "Rain noise: coating stack only, no underside damping coat. Coating stiffness and loss factor change with temperature and frequency and one value is used. An underside layer would change heat to the ceiling, which is not modelled. Change against the bare sheet, not dB(A), no interval."
 export const NO_CONTROL_TEXT = "datasheet, not modelled"
 export const PINS = ["a", "b"] as const
 export type Pin = (typeof PINS)[number]
@@ -239,6 +243,7 @@ export function impactFan(p: ImpactFanProps): string {
     `${zero}${ticks}${xt}<text class="tv-impact__title" x="${L}" y="${T - 8}">${esc(p.title)}${p.unit ? ` (change, ${esc(p.unit)})` : " (change)"}</text>${paths}${control}<line class="tv-impact__cursor" data-source="clock:impact" x1="${cx}" x2="${cx}" y1="${T}" y2="${IMPACT_FAN_H - B}"/>`,
   )
   const notes: string[] = [HONESTY]
+  if (output === "rain_noise_change_db") notes.push(RAIN_NOISE_LIMITS)
   if (p.control && !ctlOk) notes.push(`${p.control.label}: ${NO_CONTROL_TEXT}`)
   return tag(
     "figure",

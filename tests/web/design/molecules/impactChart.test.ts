@@ -1,5 +1,6 @@
 // Report sheet R42 ImpactChart (plan 10 Task 5): tornado of nine rows and the fan of nine curves with a cursor.
 import { expect, test } from "bun:test"
+import { OVERCLAIM_PATTERN } from "../../../../src/core/report/outline"
 import { MOLECULE_CSS } from "../../../../src/web/design/css"
 import {
   IMPACT_FAN_W,
@@ -7,6 +8,8 @@ import {
   type ImpactRow,
   impactFan,
   impactTornado,
+  OUTPUT_UNIT,
+  RAIN_NOISE_LIMITS,
 } from "../../../../src/web/design/molecules/impactChart"
 import {
   elementsOf,
@@ -163,4 +166,29 @@ test("labelsAreEscaped", async () => {
 
 test("cssUsesTokensOnly", () => {
   expectTokenOnly(MOLECULE_CSS.impactChart)
+})
+
+test("rainNoiseCaptionStatesTheLimits", () => {
+  // plan 11 FR-9, H6: coating stack only, temperature and frequency, emissivity, no absolute dB, no interval
+  expect(OUTPUT_UNIT.rain_noise_change_db).toBe("dB")
+  const html = impactFan(
+    fanProps({
+      output: "rain_noise_change_db",
+      unit: "dB",
+      title: "Rain noise change",
+      proxy: true,
+    }),
+  )
+  expect(html).toContain(RAIN_NOISE_LIMITS)
+  for (const w of [
+    "coating stack only",
+    "temperature and frequency",
+    "heat to the ceiling",
+    "not dB(A)",
+    "no interval",
+  ])
+    expect(RAIN_NOISE_LIMITS).toContain(w)
+  expect(RAIN_NOISE_LIMITS).not.toMatch(OVERCLAIM_PATTERN)
+  // the other outputs do not carry it
+  expect(impactFan(fanProps())).not.toContain(RAIN_NOISE_LIMITS)
 })
