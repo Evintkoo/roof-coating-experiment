@@ -129,9 +129,9 @@ test("fanPathInvertsToTheVariablesOwnSweepH5", async () => {
       expect(Math.abs(back - (c.dy[i] as number))).toBeLessThan(0.01)
     })
     const v = table.vars.find((x) => x.key === c.key)
-    c.dy.forEach((y, i) =>
-      expect(y).toBe((v?.y[o][i] as number) - table.live[o]),
-    )
+    c.dy.forEach((y, i) => {
+      expect(y).toBe((v?.y[o][i] as number) - table.live[o])
+    })
   }
 })
 

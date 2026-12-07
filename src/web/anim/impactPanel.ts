@@ -380,7 +380,10 @@ export function mountImpactPanel(
       deps.log?.("impact.play", "info", { source: src })
       render()
     }
-    if (table && state === "ready" && tableKey === key()) return go()
+    if (table && state === "ready" && tableKey === key()) {
+      go()
+      return
+    }
     void compute().then((r) => {
       if (r === "done") go()
     })
