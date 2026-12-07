@@ -1,0 +1,88 @@
+# Constants of the rain-noise proxy (plan 11). Every field: value, unit, status, source.
+# status vocabulary as configs/materials.yaml: literature | vendor | scenario.
+# Nothing here is calibrated or measured. Values seen only in search snippets are status scenario.
+# All loss factors and moduli are for about 25-30 C (rain temperature) and 200 Hz to 5 kHz; viscoelastic
+# values change strongly with temperature and frequency and one value is used (plan 11 FR-9).
+# Searched 2026-12-07. Choice rule for the damping coat (fixed before any model run): the geometric mean of
+# the two ends of the claimed range, so the choice is not tuned to any outcome.
+sheet:
+  thickness_mm:
+    {
+      value: 0.5,
+      unit: mm,
+      status: scenario,
+      source: "owner-confirmed 2026-12-07 (plan 11 preflight); the same 0.5 mm sheet behind c_j_m2k in materials.yaml",
+    }
+  e_gpa:
+    {
+      value: 70.0,
+      unit: GPa,
+      status: scenario,
+      source: "secondary: makeitfrom.com 3003 page shows about 70 GPa, Engineering Toolbox lists 10.0e6 psi (about 69 GPa), seen in search snippets 2026-12-07; pages not opened",
+    }
+  rho_kg_m3:
+    {
+      value: 2730.0,
+      unit: kg/m3,
+      status: scenario,
+      source: "secondary: Austral Wright 3003 data (2730 kg/m3 at 20 C) seen in a search snippet 2026-12-07; same density as in the materials.yaml heat-capacity source text",
+    }
+  eta:
+    {
+      value: 0.001,
+      unit: "1",
+      status: scenario,
+      source: "scenario: bare metal sheet. A patent snippet gives about 0.001 for uncoated 1 mm steel (Oberst composite loss factor); no source found for aluminium 3003, assumed equal. Installed roofs lose more at fixings and edges, so this overstates any benefit (plan 11 Review Focus 5)",
+    }
+coating:
+  e_gpa:
+    {
+      value: 0.03,
+      unit: GPa,
+      status: scenario,
+      source: "scenario: filled elastomeric acrylic well above its glass transition at 25-30 C, tens of MPa. BASF brochure table lists Acronal 4848 with -24 in a numeric column (header not visible in the snippet, Tg not confirmed); datasheet PDF not opened. No measured modulus of the midcoat exists",
+    }
+  rho_kg_m3:
+    {
+      value: 1500.0,
+      unit: kg/m3,
+      status: scenario,
+      source: "scenario: TiO2/BaSO4-filled acrylic at PVC 0.10-0.35; order of magnitude from the pigment and binder densities in configs/lab_recipe.yaml, not measured",
+    }
+  eta:
+    {
+      value: 0.2,
+      unit: "1",
+      status: scenario,
+      source: "scenario: loss factor of a rubbery filled acrylic, 0.1-0.3 is the usual range for elastomers above Tg; no datasheet or measurement",
+    }
+damp:
+  e_gpa:
+    {
+      value: 0.0306,
+      unit: GPa,
+      status: scenario,
+      source: "secondary: a patent snippet claims a damping layer with dynamic Young's modulus 7.8e6 to 1.2e8 Pa (claim limits, not a product value); geometric mean sqrt(7.8 x 120) = 30.6 MPa. Seen in a search snippet 2026-12-07; patent not opened",
+    }
+  rho_kg_m3:
+    {
+      value: 1300.0,
+      unit: kg/m3,
+      status: scenario,
+      source: "scenario: filled bitumen or butyl damping compounds lie between about 1000 and 1600 kg/m3; midpoint. No datasheet",
+    }
+  eta:
+    {
+      value: 0.66,
+      unit: "1",
+      status: scenario,
+      source: "secondary: the same patent snippet claims loss factor tan delta 0.4 to 1.1; geometric mean sqrt(0.4 x 1.1) = 0.66. Claim limits, not a product value; a 2024 MDPI Materials paper (17(23), 5832) tested butyl and bituminous layers on an aluminium Oberst beam, values not read",
+    }
+  thickness_um:
+    {
+      min: 0.0,
+      max: 3000.0,
+      unit: um,
+      status: scenario,
+      source: "scenario: 0 = no underside layer, 3 mm = the thickest layer plan 11 considers (published sprayed treatments are of this order); not a product limit",
+    }

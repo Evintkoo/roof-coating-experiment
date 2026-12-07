@@ -20,6 +20,7 @@ test("contextLoadsRealFiles", async () => {
   expect(c.tio2.wl_um.length).toBeGreaterThan(10)
   expect(c.g173.wl_um.length).toBeGreaterThan(1000)
   expect(c.weather.roof.t_inside_c.value).toBe(30)
+  expect(c.acoustic.sheet.thickness_mm.value).toBe(0.5)
 })
 
 test("tamperedDataIsDataError", async () => {

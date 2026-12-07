@@ -3,9 +3,11 @@ import { readFile } from "node:fs/promises"
 import { basename } from "node:path"
 import { parse } from "yaml"
 import {
+  type Acoustic,
   type Controls,
   type MaterialRanges,
   type Materials,
+  parseAcoustic,
   parseControls,
   parseMaterialRanges,
   parseMaterials,
@@ -58,6 +60,9 @@ export const loadMaterials = (path: string): Promise<Materials> =>
 
 export const loadWeather = (path: string): Promise<WeatherConfig> =>
   loadYaml(path, "weather", parseWeather)
+
+export const loadAcoustic = (path: string): Promise<Acoustic> =>
+  loadYaml(path, "acoustic", parseAcoustic)
 
 export const loadControls = (path: string): Promise<Controls> =>
   loadYaml(path, "controls", parseControls)

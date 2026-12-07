@@ -1,4 +1,5 @@
 import type {
+  Acoustic,
   Controls,
   MaterialRanges,
   Materials,
@@ -16,6 +17,8 @@ export type ModelContext = {
   baso4: NKTable
   wlUm: Float64Array
   controls: Controls
+  /** Plan 11: constants of the rain-noise proxy. Not part of the run manifest (it feeds only the live Impact output). */
+  acoustic: Acoustic
 }
 
 export const WL_POINTS = 221

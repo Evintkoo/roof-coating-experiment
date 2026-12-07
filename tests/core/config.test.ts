@@ -311,3 +311,62 @@ test("epsLoMustBeBelowEpsHi", () => {
   ;(b.eps_hi as Record<string, unknown>).value = 0.4
   expect(keyOf(() => parseMaterials(m))).toBe("barrier.eps_lo")
 })
+
+// ---- plan 11: acoustic constants ----
+import { parseAcoustic } from "../../src/core/config"
+
+const acoustic = () => load("acoustic.yaml")
+const sub = (o: Record<string, unknown>, k: string) =>
+  o[k] as Record<string, unknown>
+
+test("acousticDefaultFileLoads", () => {
+  expect(() => parseAcoustic(acoustic())).not.toThrow()
+})
+
+test("acousticSheetIsHalfMillimetre", () => {
+  const a = parseAcoustic(acoustic())
+  expect(a.sheet.thickness_mm.value).toBe(0.5)
+})
+
+test("sheetThicknessConsistent", () => {
+  // c_substrate_j_m2k = rho * cp * thickness (materials.yaml source text): 2730 * 893 * 0.0005
+  const m = parseMaterials(load("materials.yaml"))
+  const a = parseAcoustic(acoustic())
+  const thicknessM = m.substrate.c_j_m2k.value / (2730 * 893)
+  expect(a.sheet.rho_kg_m3.value).toBe(2730)
+  expect(a.sheet.thickness_mm.value / 1000).toBeCloseTo(thicknessM, 6)
+})
+
+test("acousticSourceRequired", () => {
+  const a = acoustic()
+  sub(sub(a, "sheet"), "e_gpa").source = ""
+  expect(keyOf(() => parseAcoustic(a))).toBe("sheet.e_gpa.source")
+  const b = acoustic()
+  delete sub(sub(b, "coating"), "eta").source
+  expect(keyOf(() => parseAcoustic(b))).toBe("coating.eta.source")
+})
+
+test("acousticLossFactorMustBeBelowOne", () => {
+  for (const layer of ["sheet", "coating", "damp"]) {
+    for (const bad of [0, 1, 1.5, -0.1]) {
+      const a = acoustic()
+      sub(sub(a, layer), "eta").value = bad
+      expect(keyOf(() => parseAcoustic(a))).toBe(`${layer}.eta.value`)
+    }
+  }
+})
+
+test("acousticThicknessMustBePositive", () => {
+  for (const bad of [0, -1]) {
+    const a = acoustic()
+    sub(sub(a, "sheet"), "thickness_mm").value = bad
+    expect(keyOf(() => parseAcoustic(a))).toBe("sheet.thickness_mm.value")
+  }
+})
+
+test("acousticDampRangeOrdered", () => {
+  const a = acoustic()
+  const r = sub(sub(a, "damp"), "thickness_um")
+  r.min = r.max
+  expect(keyOf(() => parseAcoustic(a))).toBe("damp.thickness_um.min")
+})

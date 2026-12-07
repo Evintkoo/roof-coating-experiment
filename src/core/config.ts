@@ -120,6 +120,22 @@ export const MaterialsSchema = z.strictObject({
   }),
 })
 
+const lossFactor = num(z.number().gt(0).lt(1))
+
+/** One layer of the acoustic beam: Young's modulus (GPa), density and loss factor at rain temperature and 200 Hz to 5 kHz. */
+const acousticLayer = {
+  e_gpa: pos,
+  rho_kg_m3: pos,
+  eta: lossFactor,
+}
+
+/** Plan 11: constants of the rain-noise proxy. Every entry carries value, unit, source and status. */
+export const AcousticSchema = z.strictObject({
+  sheet: z.strictObject({ thickness_mm: pos, ...acousticLayer }),
+  coating: z.strictObject(acousticLayer),
+  damp: z.strictObject({ ...acousticLayer, thickness_um: RangeSchema }),
+})
+
 /** Datasheet-only commercial control C1 (plan 03 D2): name plus initial and aged solar reflectance and emittance. */
 export const ControlsSchema = z.strictObject({
   c1_name: z.string().trim().min(1),
@@ -129,6 +145,7 @@ export const ControlsSchema = z.strictObject({
   c1_emissivity_aged: emissivity,
 })
 
+export type Acoustic = z.infer<typeof AcousticSchema>
 export type Controls = z.infer<typeof ControlsSchema>
 export type Materials = z.infer<typeof MaterialsSchema>
 export type MaterialRanges = z.infer<typeof MaterialRangesSchema>
@@ -156,3 +173,6 @@ export const parseMaterials = (raw: unknown): Materials =>
 
 export const parseControls = (raw: unknown): Controls =>
   parseWith(ControlsSchema, raw)
+
+export const parseAcoustic = (raw: unknown): Acoustic =>
+  parseWith(AcousticSchema, raw)

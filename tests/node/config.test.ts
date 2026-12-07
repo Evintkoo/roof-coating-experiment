@@ -5,6 +5,7 @@ import { join } from "node:path"
 import { ConfigError, DataError } from "../../src/core/errors"
 import {
   configSha256,
+  loadAcoustic,
   loadControls,
   loadMaterialRanges,
   loadMaterials,
@@ -131,4 +132,26 @@ test("loadOptimizeReadsTheRealFileAndRejectsABadOne", async () => {
   await expect(loadOptimize(join(dir, "missing.yaml"))).rejects.toBeInstanceOf(
     DataError,
   )
+})
+
+test("loadsAcousticAndEmitsConfigLoaded", async () => {
+  const runDir = mkdtempSync(join(tmpdir(), "spandek-cfg-"))
+  configureLogging({ runId: newRunId(), level: "info", runDir })
+  const a = await loadAcoustic(join(repoRoot, "configs", "acoustic.yaml"))
+  expect(a.sheet.thickness_mm.value).toBe(0.5)
+  const lines = readFileSync(join(runDir, "run.jsonl"), "utf8")
+    .split("\n")
+    .filter(Boolean)
+    .map((l) => JSON.parse(l))
+  const ev = lines.filter((l) => l.event === "config.loaded")
+  expect(ev.length).toBe(1)
+  expect(ev[0].fields?.kind ?? ev[0].kind).toBe("acoustic")
+  expect(JSON.stringify(ev[0])).not.toContain(repoRoot)
+})
+
+test("badAcousticIsConfigErrorExit2", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "spandek-cfg-"))
+  const p = join(dir, "acoustic.yaml")
+  writeFileSync(p, "sheet: {}\n")
+  await expect(loadAcoustic(p)).rejects.toMatchObject({ code: 2 })
 })

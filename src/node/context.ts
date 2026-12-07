@@ -4,6 +4,7 @@ import { DataError } from "../core/errors"
 import { parseG173, parseNk } from "../core/literature"
 import { type ModelContext, makeWlGrid } from "../core/pipeline/context"
 import {
+  loadAcoustic,
   loadControls,
   loadMaterialRanges,
   loadMaterials,
@@ -35,6 +36,7 @@ export async function loadContext(
     join(configDir, "material_ranges.yaml"),
   )
   const controls = await loadControls(join(configDir, "controls.yaml"))
+  const acoustic = await loadAcoustic(join(configDir, "acoustic.yaml"))
   const g173 = parseG173(await readData(dataDir, "g173_global_tilt.csv"))
   const tio2 = parseNk(await readData(dataDir, "tio2_nk.csv"))
   const baso4 = {
@@ -51,5 +53,6 @@ export async function loadContext(
     baso4,
     wlUm: makeWlGrid(),
     controls,
+    acoustic,
   }
 }
