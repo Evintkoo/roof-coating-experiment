@@ -60,7 +60,7 @@ Out (stated, with reason): constrained-layer foil tape in the model (sixth-order
 | Thick or stiff layer gives `eta` above the layer's own loss factor | `etaBoundedByLayerEta` (H2) |
 | Coating stack is claimed to fix noise when it moves `eta` very little | `coatingAloneChange` (H3), reported either way |
 | Proxy far from published treatment results | `plausibleAgainstPublished` (H4); a miss is a finding, never a retune |
-| New column changes existing outputs or CSV bytes | `existingColumnsUnchanged` (H5) |
+| New field changes existing outputs or CSV bytes | `existingOutputsUnchanged` (H5) |
 | Wording overclaims | `honestyScanAcoustic` (H6) |
 | Underside black layer raises ceiling heat (emissivity) and is invisible to the model | listed in the report text and BLOCKED-24; `limitsStatedInView` (H6) |
 | Mass added to the sheet ignored (a 3 mm coat can triple the sheet mass) | `massSensitivityReported` (H4b, reported, no pass/fail) |
@@ -75,7 +75,7 @@ Out (stated, with reason): constrained-layer foil tape in the model (sixth-order
 - **FR-4** Every constant (sheet thickness, `E`, `rho`, `eta` of sheet and layers, damping-layer range) MUST live in `configs/acoustic.yaml` with value, unit, status (`literature | vendor | scenario`) and source; nothing from a search snippet is `literature`.
 - **FR-5** The column MUST be labelled "PROXY, scenario constants, no interval, model output not a measurement" (no interval is computed, so "parameter uncertainty" is not claimed); the words "recommended", "best", "proven" MUST NOT appear in its view.
 - **FR-6** A bad constant in `configs/acoustic.yaml` (thickness <= 0, `eta` outside (0, 1), missing source) MUST fail as `ConfigError`, exit 2; a bad runtime input to the model (negative thickness, damping coat outside its configured range) MUST fail as `PhysicsRangeError`, exit 4; both name the key.
-- **FR-7** All existing columns MUST stay byte-identical (H5); the new column is appended.
+- **FR-7** `results.csv`, the tables and the manifest MUST stay byte-identical (H5).
 - **FR-8** The lab protocol MUST give the formula, the same numbers as the model, the tap-test and drip-test steps, the acceptance rule in measured terms (D6), and the sourcing notes; unsourced products stay "to be confirmed".
 - **FR-9** The report and lab text MUST state: an underside layer or foil tape changes the underside emissivity, which the thermal model does not see (BLOCKED-24); coating constants vary with temperature and frequency and one value is used; the Impact output covers the coating stack only.
 - **FR-10** No new column in `results.csv`, `RESULT_COLUMNS`, `schema.ts` or the run manifest (D8).
