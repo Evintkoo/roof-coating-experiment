@@ -6,7 +6,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test"
 import { cpSync, mkdtempSync, readFileSync, statSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { type Browser, chromium, type Page } from "playwright"
+import type { Browser, Page } from "playwright"
 import { OVERCLAIM_PATTERN } from "../../src/core/report/outline"
 import { buildReport } from "../../src/node/report/html"
 import {
@@ -17,6 +17,7 @@ import {
   reportOpts,
   visibleText,
 } from "../helpers"
+import { launchChrome } from "../support/launchChrome"
 import { registerThemeTests } from "./designThemeBrowser"
 import type { Tier } from "./scale"
 
@@ -54,7 +55,7 @@ export function designReportBrowserSuite(S: DesignReportScale): void {
     )
     await buildReport(dir, path, reportOpts())
     html = readFileSync(path, "utf8")
-    browser = await chromium.launch({ channel: "chrome", headless: true })
+    browser = await launchChrome()
   }, 180_000)
   afterAll(async () => {
     for (const c of contexts) await c.close().catch(() => undefined)

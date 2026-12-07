@@ -6,7 +6,7 @@ import { afterAll, beforeAll, expect, test } from "bun:test"
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { type Browser, chromium, type Page } from "playwright"
+import type { Browser, Page } from "playwright"
 import { buildDesignAssets } from "../../src/node/report/design"
 import {
   GALLERY_CSS,
@@ -14,6 +14,7 @@ import {
   galleryAtoms,
 } from "../../src/web/design/templates/galleryAtoms"
 import { repoRoot } from "../helpers"
+import { launchChrome } from "../support/launchChrome"
 import { textContrast } from "../support/pageContrast"
 import type { Tier } from "./scale"
 
@@ -45,7 +46,7 @@ export function designAtomsBrowserSuite(S: AtomsBrowserScale): void {
     dir = mkdtempSync(join(tmpdir(), "atoms-gallery-"))
     path = join(dir, "atoms.html")
     writeFileSync(path, html)
-    browser = await chromium.launch({ channel: "chrome", headless: true })
+    browser = await launchChrome()
   }, 120_000)
   afterAll(async () => {
     await browser?.close()

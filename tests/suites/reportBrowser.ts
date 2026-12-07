@@ -5,7 +5,7 @@
 import { afterAll, beforeAll, expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import { type Browser, chromium, type Page } from "playwright"
+import type { Browser, Page } from "playwright"
 import type { ModelContext } from "../../src/core/pipeline/context"
 import { type LiveInputs, liveSimulate } from "../../src/core/pipeline/live"
 import { type ObjRow, parseParetoCsv } from "../../src/core/pipeline/tables"
@@ -13,6 +13,7 @@ import { loadContext } from "../../src/node/context"
 import { figLiveTofT } from "../../src/web/figures"
 import { clampInputs, defaultLiveState, N_LIVE } from "../../src/web/liveState"
 import { buildTestReport, repoRoot } from "../helpers"
+import { launchChrome } from "../support/launchChrome"
 import type { Tier } from "./scale"
 
 export type BrowserScale = {
@@ -61,7 +62,7 @@ export function reportBrowserSuite(S: BrowserScale): void {
       join(repoRoot, "configs"),
       join(repoRoot, "data", "literature"),
     )
-    browser = await chromium.launch({ channel: "chrome", headless: true })
+    browser = await launchChrome()
   }, 120_000)
   afterAll(async () => {
     for (const c of contexts) await c.close().catch(() => undefined)

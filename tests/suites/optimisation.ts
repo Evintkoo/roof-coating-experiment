@@ -10,7 +10,7 @@ import {
 } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { type Browser, chromium } from "playwright"
+import type { Browser } from "playwright"
 import type { BudgetTable } from "../../src/core/opt/budgetTable"
 import { OVERCLAIM_PATTERN } from "../../src/core/report/outline"
 import { configureLogging } from "../../src/node/logging"
@@ -24,6 +24,7 @@ import {
   unregisterExtra,
   visibleText,
 } from "../helpers"
+import { launchChrome } from "../support/launchChrome"
 import type { Tier } from "./scale"
 
 export type OptimisationScale = {
@@ -296,7 +297,7 @@ export function optimisationSuite(S: OptimisationScale): void {
   // ---- the budget slider in a real Chrome (the DOM is the thing under test) ----
   let browser: Browser
   beforeAll(async () => {
-    browser = await chromium.launch({ channel: "chrome", headless: true })
+    browser = await launchChrome()
   })
   afterAll(async () => {
     await browser?.close()

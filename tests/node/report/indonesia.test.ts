@@ -9,7 +9,7 @@ import {
 } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { type Browser, chromium } from "playwright"
+import type { Browser } from "playwright"
 import { parseCsv } from "../../../src/core/csv"
 import { buildReport } from "../../../src/node/report/html"
 import { fmtValue } from "../../../src/web/fmt"
@@ -19,6 +19,7 @@ import {
   reportOpts,
   visibleText,
 } from "../../helpers"
+import { launchChrome } from "../../support/launchChrome"
 
 type Built = Awaited<ReturnType<typeof buildIndonesiaReport>>
 let b: Built
@@ -162,7 +163,7 @@ test("tamperedPartialOrUnlistedIndonesiaFilesAreRefused", async () => {
 // ---- the page in a real Chrome (the DOM is the thing under test) ----
 let browser: Browser
 beforeAll(async () => {
-  browser = await chromium.launch({ channel: "chrome", headless: true })
+  browser = await launchChrome()
 })
 afterAll(async () => {
   await browser?.close()

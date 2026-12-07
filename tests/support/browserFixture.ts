@@ -3,10 +3,11 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { type Browser, chromium, type Page } from "playwright"
+import type { Browser, Page } from "playwright"
 import { buildDesignAssets } from "../../src/node/report/design"
 import { GALLERY_CSS } from "../../src/web/design/templates/galleryAtoms"
 import { repoRoot } from "../helpers"
+import { launchChrome } from "./launchChrome"
 
 export type Watch = { errors: string[]; failed: string[] }
 export type OpenOpts = {
@@ -27,7 +28,7 @@ export class BrowserFixture {
   private watches = new WeakMap<Page, Watch>()
 
   async start(): Promise<void> {
-    this.browser = await chromium.launch({ channel: "chrome", headless: true })
+    this.browser = await launchChrome()
   }
   async stop(): Promise<void> {
     await this.browser?.close()

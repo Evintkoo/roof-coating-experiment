@@ -3,9 +3,10 @@
 import { cpSync, mkdtempSync, readFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { type Browser, chromium, type Page } from "playwright"
+import type { Browser, Page } from "playwright"
 import { buildReport } from "../../src/node/report/html"
 import { REPORT_FIXTURE, reportOpts } from "../helpers"
+import { launchChrome } from "./launchChrome"
 
 let built: Promise<{ path: string; html: string }> | undefined
 
@@ -40,11 +41,7 @@ export type QaBrowser = {
 /** Starts a Chrome and returns an `open` that waits for the first figure to draw. Call `close` in `afterAll`. */
 export async function startQa(): Promise<QaBrowser> {
   const { path } = await qaReport()
-  const browser = await chromium.launch({
-    channel: "chrome",
-    headless: true,
-    timeout: 30_000,
-  })
+  const browser = await launchChrome({ timeout: 30_000 })
   const open: QaBrowser["open"] = async (o = {}) => {
     const ctx = await browser.newContext({
       viewport: { width: o.width ?? 1280, height: o.height ?? 800 },

@@ -1,7 +1,7 @@
 // Real-Chrome harness for the pool tests: bundles the page driver and the real worker once, opens a blank page per case.
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import { type Browser, chromium, type Page } from "playwright"
+import type { Browser, Page } from "playwright"
 import {
   buildScreeningData,
   type ScreeningData,
@@ -12,6 +12,7 @@ import { parseResultsCsv, type ResultRow } from "../../src/core/schema"
 import { loadContext } from "../../src/node/context"
 import type { SweepKind } from "../../src/web/pool"
 import { REPORT_FIXTURE, repoRoot } from "../helpers"
+import { launchChrome } from "./launchChrome"
 
 type Ev = { name: string; level: string }
 type Vals = number[][]
@@ -117,9 +118,7 @@ export async function startPoolHarness(): Promise<Harness> {
     bundle("src/web/worker.ts"),
     bundle("tests/support/poolEntry.ts"),
   ])
-  const browser = await chromium.launch({
-    channel: "chrome",
-    headless: true,
+  const browser = await launchChrome({
     timeout: 60_000,
     args: ["--disable-gpu"],
   })
