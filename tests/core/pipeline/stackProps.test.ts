@@ -350,6 +350,10 @@ const PRE_PLAN_11_FIELDS = [
   "gel_time_rel",
 ] as const
 
+// 8 significant digits: the exact doubles were pinned on macOS (and matched there before the hash was rounded); Linux differs in the last bits
+const round8 = (x: number): string =>
+  Number.isNaN(x) ? "NaN" : x.toPrecision(8)
+
 test("existingOutputsUnchanged", () => {
   // H5. Characterization written BEFORE the change: 24 control-layer evaluations plus C1, existing fields only.
   const rows: unknown[] = []
@@ -362,14 +366,14 @@ test("existingOutputsUnchanged", () => {
       const s = scenarioFrom(g, t, w, ctx.weather)
       for (const L of Object.values(CONTROL_LAYERS)) {
         const o = evaluate(c, s, L, ctx) as unknown as Record<string, number>
-        rows.push(PRE_PLAN_11_FIELDS.map((f) => o[f]))
+        rows.push(PRE_PLAN_11_FIELDS.map((f) => round8(o[f] as number)))
       }
     }
   }
   const o1 = evaluateC1(scen(), ctx) as unknown as Record<string, number>
-  rows.push(PRE_PLAN_11_FIELDS.map((f) => o1[f]))
+  rows.push(PRE_PLAN_11_FIELDS.map((f) => round8(o1[f] as number)))
   expect(sha(JSON.stringify(rows))).toBe(
-    "88884f7e7e84a0650edc34bd11bcf330937db7b7b7683d85450906431a164db2",
+    "97ae8380ebc39fb0a1e8108d98b70bfd813345973fc3a1ae368ea6cc48a69198",
   )
   // the committed run outputs and the column list carry no rain-noise column (D8, FR-10)
   expect(RESULT_COLUMNS.some((c) => c.includes("rain"))).toBe(false)

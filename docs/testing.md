@@ -125,6 +125,7 @@ The reference platform is macOS on Apple silicon, where `bun run check` is the g
 |---|---|
 | Needs downloaded data that is git-ignored (Indonesia, EPW, honesty) | `data/indonesia/raw` and `tmyx` are fetched by `fetch-data`, not committed (see NOTICE) |
 | **Numbers differ on Linux** (`core/models/thermal` golden hash, `oracle.fixtures` thermal fixture, `node/refine`, `refine.baseline`: a delamination-cap check returned -0.108 where it is 0 within 1e-6 on macOS) | floating-point results are not bit-identical across platforms. A real reproducibility finding, tracked in plan 10 |
+| Lab pack `lab.rainNoise` (plan 11) | needs openpyxl, PyYAML and LibreOffice, which the runner does not have; the existing-outputs hash in `stackProps.test.ts` is taken over 8 significant digits so Linux's last-bit differences do not break it |
 | Wall-clock bounds (`core/pipeline/live`, latency tests) | only meaningful on a quiet machine |
 | Chrome hooks time out on a cold shared runner (a different file each run) | cold Chrome on a shared runner; they pass locally |
 | Hooks of up to an hour (`refine.e2e`, `pipeline.e2e`, `node/budget`, `budget.baseline`) | one GitHub run stopped printing for 26 minutes in this group and was cancelled; the hang is unexplained |

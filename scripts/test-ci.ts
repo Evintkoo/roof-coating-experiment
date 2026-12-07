@@ -23,6 +23,8 @@ const NOT_PORTABLE: Record<string, string> = {
   "tests/core/pipeline/live.test.ts": "wall-clock bound",
   "tests/refine.e2e.test.ts": "hooks of up to an hour; unexplained hang",
   "tests/pipeline.e2e.test.ts": "hooks of up to an hour; unexplained hang",
+  "tests/lab.rainNoise.test.ts":
+    "needs openpyxl, PyYAML and LibreOffice (the lab pack is built and recalculated on the reference machine)",
   "tests/node/budget.test.ts": "hooks of up to an hour",
   "tests/budget.baseline.test.ts": "hooks of up to an hour",
 }
