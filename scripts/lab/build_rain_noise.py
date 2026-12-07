@@ -309,7 +309,11 @@ def workbook(ac: dict, dft: dict[str, float]) -> Workbook:
         d0, d2 = 1 + k, 7 + k
         if kind == "tap":
             return f'=IFERROR(IF(Tap_test!E{d2}/Tap_test!E{d0}>={T_TAP_RATIO},"pass","FAIL"),"no data")'
-        return f'=IF(AND(ISNUMBER(Drip_test!C{d0}),ISNUMBER(Drip_test!C{d2})),IF(Drip_test!C{d0}-Drip_test!C{d2}>={T_DRIP_DB},"pass","FAIL"),"no data")'
+        return (
+            f'=IF(AND(ISNUMBER(Drip_test!C{d0}),ISNUMBER(Drip_test!C{d2})),'
+            f'IF(AND(Drip_test!E{d0}="ok",Drip_test!E{d2}="ok"),'
+            f'IF(Drip_test!C{d0}-Drip_test!C{d2}>={T_DRIP_DB},"pass","FAIL"),"repeat run"),"no data")'
+        )
     g["A2"] = f"Tap test: eta of D2 at least {T_TAP_RATIO} times D0"
     g["A3"] = f"Drip test: D2 at least {T_DRIP_DB} dB below D0"
     for k in (1, 2, 3):
@@ -317,7 +321,11 @@ def workbook(ac: dict, dft: dict[str, float]) -> Workbook:
         g[f"{col}2"] = per_rep("tap", k)
         g[f"{col}3"] = per_rep("drip", k)
     g["E2"] = '=IFERROR(IF(STDEV(Tap_test!E8:E10)<0.5*(AVERAGE(Tap_test!E8:E10)-AVERAGE(Tap_test!E2:E4)),"pass","FAIL"),"no data")'
-    g["E3"] = '=IFERROR(IF(STDEV(Drip_test!C8:C10)<0.5*(AVERAGE(Drip_test!C2:C4)-AVERAGE(Drip_test!C8:C10)),"pass","FAIL"),"no data")'
+    g["E3"] = (
+        '=IF(COUNT(Drip_test!C2:C4,Drip_test!C8:C10)<6,"no data",'
+        'IF(COUNTIF(Drip_test!E2:E4,"ok")+COUNTIF(Drip_test!E8:E10,"ok")<6,"repeat run",'
+        'IFERROR(IF(STDEV(Drip_test!C8:C10)<0.5*(AVERAGE(Drip_test!C2:C4)-AVERAGE(Drip_test!C8:C10)),"pass","FAIL"),"no data")))'
+    )
     g["A5"] = "D1 against D0, eta ratio (mean), reported with no pass or fail"
     g["B5"] = '=IFERROR(AVERAGE(Tap_test!E5:E7)/AVERAGE(Tap_test!E2:E4),"no data")'
     g["A6"] = "D3 against D0, eta ratio (mean), reported with no pass or fail (not modelled, BLOCKED-22)"

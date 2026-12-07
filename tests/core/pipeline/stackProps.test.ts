@@ -423,3 +423,21 @@ test("rainNoiseBareSheetAndLayerSets", () => {
 test("rainNoiseNotModelledForC1", () => {
   expect(Number.isNaN(evaluateC1(scen(), ctx).rain_noise_change_db)).toBe(true)
 })
+
+test("rainNoiseStaysOffTheCsvPath", () => {
+  // H5 / D8, the half of existingOutputsUnchanged that can fail: no column list, schema, writer or manifest names the field,
+  // so adding it to results.csv would need an edit this test sees (committed fixtures alone cannot catch that)
+  for (const f of [
+    "src/core/columns.ts",
+    "src/core/schema.ts",
+    "src/core/csv.ts",
+    "src/core/pipeline/tables.ts",
+    "src/core/pipeline/controls.ts",
+    "src/node/simulate.ts",
+    "src/node/simWorker.ts",
+    "src/node/report/manifest.ts",
+  ])
+    expect(readFileSync(join(repoRoot, f), "utf8"), f).not.toContain(
+      "rain_noise",
+    )
+})

@@ -126,3 +126,14 @@ test("injectedLaneShiftFailsTheCheckFE2", () => {
   expect(Math.abs(level - peakC)).toBeLessThan(1e-3)
   expect(Math.abs(level - (peakC + 1e-2))).toBeGreaterThan(1e-3)
 })
+
+test("rainNoiseControlLinesFollowTheSameRules", () => {
+  // plan 11: C1 is a datasheet (no rain-noise value) and C0 is the bare sheet (0 dB), so the gap of the live recipe to C0 is its own value
+  const c1 = controlGap(table, controls, "C1", "rain_noise_change_db", null)
+  expect(c1.level).toBeNull()
+  expect(c1.note).toContain("datasheet, not modelled")
+  const c0 = controlGap(table, controls, "C0", "rain_noise_change_db", null)
+  expect(c0.level).toBe(0)
+  expect(c0.gap).toBe(table.live.rain_noise_change_db)
+  expect(table.live.rain_noise_change_db).toBeLessThan(0)
+})

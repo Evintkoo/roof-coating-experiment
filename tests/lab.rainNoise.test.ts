@@ -201,7 +201,14 @@ test("gatesCanPassAndFail", () => {
   if (soffice === null) throw new Error("soffice missing: gates unproven")
   const dir = mkdtempSync(join(tmpdir(), "spandek-rain-gate-"))
   const prof = mkdtempSync(join(tmpdir(), "spandek-rain-lo-"))
-  const fill = (name: string, tapD2: number, dripD2: number, noise = 0.01) => {
+  const fill = (
+    name: string,
+    tapD2: number,
+    dripD2: number,
+    noise = 0.01,
+    dripNoise = 0,
+    background = 40,
+  ) => {
     const p = Bun.spawnSync(
       [
         "python3",
@@ -220,8 +227,8 @@ if sys.argv[3] != "empty":
         t60 = {"D0": 2.2 / (0.001 * f), "D1": 2.2 / (0.0012 * f), "D2": 2.2 / (tap_d2 * f), "D3": 2.2 / (0.01 * f)}[arm]
         t.cell(row=r, column=3, value=f)
         t.cell(row=r, column=4, value=t60 * (1 + float(sys.argv[5]) * (r % 3)))
-        d.cell(row=r, column=3, value={"D0": 60.0, "D1": 59.5, "D2": drip_d2, "D3": 55.0}[arm] + 0.1 * (r % 3))
-        d.cell(row=r, column=4, value=40.0)
+        d.cell(row=r, column=3, value={"D0": 60.0, "D1": 59.5, "D2": drip_d2, "D3": 55.0}[arm] + (float(sys.argv[6]) if arm == "D2" else 0.1) * (r % 3))
+        d.cell(row=r, column=4, value=float(sys.argv[7]))
 wb.save(sys.argv[2])
 `,
         join(out, "rain-noise-workbook.xlsx"),
@@ -229,6 +236,8 @@ wb.save(sys.argv[2])
         tapD2 < 0 ? "empty" : String(tapD2),
         String(dripD2),
         String(noise),
+        String(dripNoise),
+        String(background),
       ],
       { stderr: "pipe" },
     )
@@ -270,6 +279,8 @@ print(json.dumps([[g.cell(row=r, column=c).value for c in (2, 3, 4, 5)] for r in
   fill("good", 0.005, 55.0) // D2 eta 5x D0, 5 dB quieter
   fill("bad", 0.0015, 59.0) // D2 eta 1.5x D0, 1 dB quieter
   fill("empty", -1, 0)
+  fill("noisydrip", 0.005, 40.0, 0.01, 8, 20) // every replicate 3 dB or more below D0, but the D2 levels scatter more than half the difference
+  fill("loudroom", 0.005, 55.0, 0.01, 0, 58) // background only 2 dB below the drip level: the run is not valid
   fill("noisy", 0.005, 55.0, 1.0) // right ratio every replicate, but D2 scatter above half the difference
   expect(gates("good")).toEqual([
     ["pass", "pass", "pass", "pass"],
@@ -283,6 +294,14 @@ print(json.dumps([[g.cell(row=r, column=c).value for c in (2, 3, 4, 5)] for r in
   expect(gates("noisy")).toEqual([
     ["pass", "pass", "pass", "FAIL"],
     ["pass", "pass", "pass", "pass"],
+  ])
+  expect(gates("noisydrip")).toEqual([
+    ["pass", "pass", "pass", "pass"],
+    ["pass", "pass", "pass", "FAIL"],
+  ])
+  expect(gates("loudroom")).toEqual([
+    ["pass", "pass", "pass", "pass"],
+    ["repeat run", "repeat run", "repeat run", "repeat run"],
   ])
   expect(gates("empty")).toEqual([
     ["no data", "no data", "no data", "no data"],
