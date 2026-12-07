@@ -37,6 +37,7 @@ const NON_MIRROR = new Set(
     "design.atoms.browser",
     "design.components.browser",
     "honesty",
+    "lab.rainNoise",
     "indonesia.e2e",
     "indonesia.crosscheck",
     "refine.e2e",
