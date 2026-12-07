@@ -297,3 +297,48 @@ test("theSweepKeepsBothEndsEvenWhenTheLiveValueIsNearOne", () => {
   }
   expect(() => sweepValues(v, 0.5, 2)).toThrow(SweepError)
 })
+
+// ---- plan 12: the underside damping coat as the fourteenth sweep variable (only when the acoustic config is passed) ----
+
+test("dampCoatIsTheFourteenthVariableAndMovesOnlyRainNoise", () => {
+  const v14 = sweepVariables(ctx.ranges, ctx.weather, ctx.acoustic)
+  expect(v14.length).toBe(14)
+  expect(vars.length).toBe(13)
+  const d = v14.find((x) => x.key === "damp_um") as SweepVar
+  expect(d.group).toBe("acoustic")
+  expect([d.min, d.max]).toEqual([
+    ctx.acoustic.damp.thickness_um.min,
+    ctx.acoustic.damp.thickness_um.max,
+  ])
+  expect(layerOf(d)).toBeNull()
+  expect(liveValueOf(d, base, ctx)).toBe(0)
+  const values = sweepValues(d, 0, N)
+  const out = sweepChunk(
+    ctx,
+    base,
+    d,
+    values,
+    values.map((_, i) => i),
+    DRAWS,
+    LIVE_SEED,
+  )
+  const db = out.map((o) => o.point.nominal.rain_noise_change_db)
+  for (let i = 1; i < db.length; i++)
+    expect(db[i] as number).toBeLessThan(db[i - 1] as number)
+  // every other output is flat across the sweep
+  for (const k of ["r_solar", "t_max_c", "cost_proxy"] as const) {
+    const first = out[0]?.point.nominal[k]
+    for (const o of out) expect(o.point.nominal[k]).toBe(first as number)
+  }
+  // a point equals the live simulator at that thickness (D4)
+  const at = out[20] as (typeof out)[number]
+  const live = liveSimulate(
+    { ...base, acoustic: { damp_um: values[20] as number } },
+    ctx,
+    DRAWS,
+    LIVE_SEED,
+  )
+  expect(at.point.nominal.rain_noise_change_db).toBe(
+    live.nominal.rain_noise_change_db,
+  )
+})

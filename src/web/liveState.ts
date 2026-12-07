@@ -1,4 +1,4 @@
-import type { MaterialRanges, WeatherConfig } from "../core/config"
+import type { Acoustic, MaterialRanges, WeatherConfig } from "../core/config"
 import type { LiveInputs } from "../core/pipeline/live"
 
 export type LiveState = { inputs: LiveInputs }
@@ -29,6 +29,7 @@ export function defaultLiveState(
       design,
       ph: mid(ranges.sol_gel_ph),
       layers: { primer: true, midcoat: true, topcoat: true },
+      acoustic: { damp_um: 0 },
       scenario: {
         irradiance_w_m2: weather.irradiance_w_m2.values[1],
         t_air_c: weather.t_air_c.values[1],
@@ -43,6 +44,7 @@ export function clampInputs(
   inp: LiveInputs,
   ranges: MaterialRanges,
   weather: WeatherConfig,
+  acoustic?: Acoustic,
 ): LiveInputs {
   const d = defaultLiveState(ranges, weather).inputs
   const design = {} as LiveInputs["design"]
@@ -57,6 +59,16 @@ export function clampInputs(
     design,
     ph: clamp(inp.ph, ranges.sol_gel_ph.min, ranges.sol_gel_ph.max, d.ph),
     layers: { ...inp.layers },
+    acoustic: {
+      damp_um: acoustic
+        ? clamp(
+            inp.acoustic?.damp_um ?? 0,
+            acoustic.damp.thickness_um.min,
+            acoustic.damp.thickness_um.max,
+            0,
+          )
+        : (inp.acoustic?.damp_um ?? 0),
+    },
     scenario: {
       irradiance_w_m2: clamp(
         inp.scenario.irradiance_w_m2,
@@ -71,7 +83,7 @@ export function clampInputs(
 }
 
 export type SliderSpec = {
-  group: "design" | "ph" | "scenario"
+  group: "design" | "ph" | "scenario" | "acoustic"
   key: string
   label: string
   unit: string
@@ -90,6 +102,7 @@ const LABELS: Record<string, string> = {
   topcoat_mtes_molfrac: "Topcoat MTES mole fraction",
   topcoat_dft_um: "Topcoat DFT",
   ph: "Sol-gel pH",
+  damp_um: "Underside damping coat",
   irradiance_w_m2: "Peak irradiance",
   t_air_c: "Air temperature",
   wind_m_s: "Wind speed",
@@ -121,6 +134,7 @@ export function liveValue(step: number, v: number): string {
 export function sliderSpecs(
   ranges: MaterialRanges,
   weather: WeatherConfig,
+  acoustic?: Acoustic,
 ): SliderSpec[] {
   const start = defaultLiveState(ranges, weather).inputs
   const out: SliderSpec[] = []
@@ -159,6 +173,10 @@ export function sliderSpecs(
     ranges.sol_gel_ph.max,
     start.ph,
   )
+  if (acoustic) {
+    const r = acoustic.damp.thickness_um
+    add("acoustic", "damp_um", "um", r.min, r.max, start.acoustic?.damp_um ?? 0)
+  }
   for (const k of ["irradiance_w_m2", "t_air_c", "wind_m_s"] as const) {
     const w = weather[k]
     add("scenario", k, w.unit, w.values[0], w.values[2], start.scenario[k])

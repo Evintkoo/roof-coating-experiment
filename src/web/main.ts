@@ -8,7 +8,7 @@ import {
   screenChunk,
 } from "../core/anim/screening"
 import { sweepVariables } from "../core/anim/sweep"
-import type { MaterialRanges, WeatherConfig } from "../core/config"
+import type { Acoustic, MaterialRanges, WeatherConfig } from "../core/config"
 import { weatherL9 } from "../core/design"
 import type { Level } from "../core/events"
 import type { Spectrum } from "../core/literature"
@@ -422,7 +422,7 @@ function initWatch(): Watch {
       workerUrl: URL.createObjectURL(
         new Blob([D.workerSrc], { type: "text/javascript" }),
       ),
-      variables: sweepVariables(ctx.ranges, ctx.weather),
+      variables: sweepVariables(ctx.ranges, ctx.weather, ctx.acoustic),
       live: () =>
         lastInputs ?? defaultLiveState(ctx.ranges, ctx.weather).inputs,
       loop,
@@ -672,6 +672,12 @@ const TILES: Tile[] = [
     digits: 2,
     nominal: (r) => r.nominal.gel_time_rel,
   },
+  {
+    id: "rain_noise",
+    label: axisLabel("rain_noise_change_db"),
+    digits: 1,
+    nominal: (r) => r.nominal.rain_noise_change_db,
+  },
 ]
 
 const LAYERS = ["primer", "midcoat", "topcoat"] as const
@@ -695,7 +701,11 @@ type LiveApi = {
 
 function initLive(watch: Watch): LiveApi {
   const root = $("live-root")
-  let cfg: { ranges: MaterialRanges; weather: WeatherConfig }
+  let cfg: {
+    ranges: MaterialRanges
+    weather: WeatherConfig
+    acoustic: Acoustic
+  }
   try {
     cfg = JSON.parse(D.ctxJson) as typeof cfg
   } catch {
@@ -710,7 +720,7 @@ function initLive(watch: Watch): LiveApi {
       burst: () => Promise.reject(new Error("live simulator unavailable")),
     }
   }
-  const specs = sliderSpecs(cfg.ranges, cfg.weather)
+  const specs = sliderSpecs(cfg.ranges, cfg.weather, cfg.acoustic)
   let inputs: LiveInputs = defaultLiveState(cfg.ranges, cfg.weather).inputs
   const rangeEls = new Map<string, HTMLInputElement>()
   const numEls = new Map<string, HTMLInputElement>()
@@ -738,7 +748,7 @@ function initLive(watch: Watch): LiveApi {
     else (inputs[s.group] as unknown as Record<string, number>)[s.key] = v
   }
   const commit = (): void => {
-    inputs = clampInputs(inputs, cfg.ranges, cfg.weather)
+    inputs = clampInputs(inputs, cfg.ranges, cfg.weather, cfg.acoustic)
   }
 
   // a worker that cannot start or has died: say so loudly, turn the controls off, and show no stale numbers
@@ -926,6 +936,7 @@ function initLive(watch: Watch): LiveApi {
   const groups: Record<SliderSpec["group"], HTMLElement> = {
     design: group("Coating recipe"),
     ph: group("Sol-gel"),
+    acoustic: group("Underside damping coat"),
     scenario: group("Weather"),
   }
   groups.scenario.append(preset)

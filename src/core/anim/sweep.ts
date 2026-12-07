@@ -3,7 +3,7 @@
 // so the result cannot depend on which worker computed it or when. The control lines are recomputed per point (D7). Pure.
 
 import { DESIGN_KEYS } from "../../web/liveState"
-import type { MaterialRanges, WeatherConfig } from "../config"
+import type { Acoustic, MaterialRanges, WeatherConfig } from "../config"
 import { PhysicsRangeError, SpandekError } from "../errors"
 import { VARS } from "../opt/vars"
 import type { ModelContext } from "../pipeline/context"
@@ -14,7 +14,7 @@ import {
 } from "../pipeline/live"
 import type { Outcome } from "../pipeline/stackProps"
 
-export type SweepGroup = "design" | "ph" | "scenario"
+export type SweepGroup = "design" | "ph" | "scenario" | "acoustic"
 export type SweepVar = {
   key: string
   group: SweepGroup
@@ -52,15 +52,17 @@ const LABELS: Record<string, string> = {
   d_tio2_um: "TiO2 grade (mean particle diameter)",
   d_baso4_um: "BaSO4 grade (mean particle diameter)",
   ph: "Sol-gel pH",
+  damp_um: "Underside damping coat thickness",
   irradiance_w_m2: "Peak irradiance",
   t_air_c: "Air temperature",
   wind_m_s: "Wind speed",
 }
 
-/** The 13 sweepable variables, every range from configuration (MaterialRanges, the grade bounds of plan 05, WeatherConfig). */
+/** The 13 sweepable variables, every range from configuration (MaterialRanges, the grade bounds of plan 05, WeatherConfig); a 14th, the underside damping coat, when the acoustic configuration is given (plan 12). */
 export function sweepVariables(
   ranges: MaterialRanges,
   weather: WeatherConfig,
+  acoustic?: Acoustic,
 ): SweepVar[] {
   const out: SweepVar[] = []
   for (const k of DESIGN_KEYS)
@@ -96,6 +98,15 @@ export function sweepVariables(
     max: ranges.sol_gel_ph.max,
     unit: ranges.sol_gel_ph.unit,
   })
+  if (acoustic)
+    out.push({
+      key: "damp_um",
+      group: "acoustic",
+      label: LABELS.damp_um as string,
+      min: acoustic.damp.thickness_um.min,
+      max: acoustic.damp.thickness_um.max,
+      unit: "um",
+    })
   for (const k of ["irradiance_w_m2", "t_air_c", "wind_m_s"] as const)
     out.push({
       key: k,
@@ -157,6 +168,7 @@ export function sweepInputs(
 ): LiveInputs {
   if (v.grade) return base
   if (v.key === "ph") return { ...base, ph: value }
+  if (v.group === "acoustic") return { ...base, acoustic: { damp_um: value } }
   if (v.group === "scenario")
     return { ...base, scenario: { ...base.scenario, [v.key]: value } }
   return { ...base, design: { ...base.design, [v.key]: value } }
@@ -188,6 +200,7 @@ export function liveValueOf(
 ): number {
   if (v.grade) return ctx.mat[v.grade].diameter_um.value
   if (v.key === "ph") return base.ph
+  if (v.group === "acoustic") return base.acoustic?.damp_um ?? 0
   if (v.group === "scenario")
     return base.scenario[v.key as keyof LiveInputs["scenario"]]
   return base.design[v.key as keyof LiveInputs["design"]]

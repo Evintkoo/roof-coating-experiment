@@ -61,7 +61,11 @@ export const watchSection: ReportSection = {
             toCompareProps(laneSeries(r, inputs, i.ctx.weather), 0),
           ),
           sweep: watchSweep({
-            variables: sweepVariables(i.ctx.ranges, i.ctx.weather),
+            variables: sweepVariables(
+              i.ctx.ranges,
+              i.ctx.weather,
+              i.ctx.acoustic,
+            ),
             selected: "midcoat_dft_um",
             state: "idle",
           }),

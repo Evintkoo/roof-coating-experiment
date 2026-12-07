@@ -121,3 +121,41 @@ test("liveValueDropsFloatNoise", () => {
   expect(liveValue(1, 700)).toBe("700")
   expect(liveValue(0.0005, 0.1 + 0.2)).toBe("0.3")
 })
+
+// ---- plan 12: the underside damping coat as a live input ----
+
+test("dampCoatSliderComesFromTheAcousticRangeAndStartsAtNone", () => {
+  const specs = sliderSpecs(ctx.ranges, ctx.weather, ctx.acoustic)
+  expect(specs.length).toBe(12)
+  const damp = specs.find((s) => s.key === "damp_um")
+  expect(damp?.group).toBe("acoustic")
+  expect(damp?.min).toBe(ctx.acoustic.damp.thickness_um.min)
+  expect(damp?.max).toBe(ctx.acoustic.damp.thickness_um.max)
+  expect(damp?.value).toBe(0)
+  expect(damp?.unit).toBe("um")
+  expect(liveLabel(damp as (typeof specs)[number])).toBe(
+    "Underside damping coat (µm)",
+  )
+  // without the acoustic config the other eleven are exactly as before
+  expect(sliderSpecs(ctx.ranges, ctx.weather).length).toBe(11)
+})
+
+test("dampCoatIsClampedAndDefaultsToNone", () => {
+  const base = defaultLiveState(ctx.ranges, ctx.weather).inputs
+  expect(base.acoustic).toEqual({ damp_um: 0 })
+  const max = ctx.acoustic.damp.thickness_um.max
+  for (const [given, want] of [
+    [-5, 0],
+    [max + 100, max],
+    [1000, 1000],
+    [Number.NaN, 0],
+  ] as const)
+    expect(
+      clampInputs(
+        { ...base, acoustic: { damp_um: given } },
+        ctx.ranges,
+        ctx.weather,
+        ctx.acoustic,
+      ).acoustic?.damp_um,
+    ).toBe(want)
+})

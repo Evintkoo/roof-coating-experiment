@@ -53,6 +53,8 @@ const HUMAN: Record<string, string> = {
   cost_proxy: "Cost index",
   q_in_mean_w_m2: "Mean heat flux into the building (W/m²)",
   gel_time_rel: "Relative gel time",
+  rain_noise_change_db:
+    "Rain noise change against the bare sheet (dB, PROXY, negative = quieter)",
   wetting_theta_pred: "Contact angle (deg)",
   pareto_freq: "Pareto frequency",
   t_max_worst: "Peak temperature, hottest scenario (°C)",
