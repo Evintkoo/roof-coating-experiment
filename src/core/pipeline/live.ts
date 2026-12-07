@@ -91,7 +91,11 @@ export function liveSimulate(
     inp.scenario.wind_m_s,
     ctx.weather,
   )
-  const cand = { ...inp.design, ph: inp.ph, damp_um: inp.acoustic?.damp_um }
+  const cand = {
+    ...inp.design,
+    ph: inp.ph,
+    damp_um: inp.acoustic?.damp_um ?? 0,
+  }
   const mats = drawMaterials(ctx.mat, nDraws, deriveSeed(seed, 100))
   const props: StackProps[] = [
     stackProps(cand, inp.layers, ctx),
