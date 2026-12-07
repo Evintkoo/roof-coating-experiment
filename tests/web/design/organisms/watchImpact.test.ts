@@ -84,3 +84,10 @@ test("badStateOrNoVariablesIsABuildError", () => {
 test("cssUsesTokensOnly", () => {
   expectTokenOnly(ORGANISM_CSS.watchImpact as string)
 })
+
+import { IMPACT_NOTE as NOTE_PLAN11 } from "../../../../src/web/design/organisms/watchImpact"
+
+test("impactNoteListsRainNoiseAmongTheProxies", () => {
+  expect(NOTE_PLAN11).toContain("rain noise change")
+  expect(NOTE_PLAN11).toContain("proxies")
+})

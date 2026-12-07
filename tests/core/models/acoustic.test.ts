@@ -170,3 +170,11 @@ test("failureEventNamesModelAndQuantityOnly", () => {
     hi: 3000,
   })
 })
+
+test("absurdModulusRefusedNotNaN", () => {
+  // review minor: a modulus of 1e308 used to give NaN silently; physical bounds refuse it
+  const s = beam(0.5, 70, 2730, 0.001)
+  expect(exitOf(() => compositeEta({ ...s, e_pa: 1e308 }, null, null))).toBe(4)
+  expect(exitOf(() => compositeEta({ ...s, h_m: 10 }, null, null))).toBe(4)
+  expect(exitOf(() => compositeEta({ ...s, rho: 1e9 }, null, null))).toBe(4)
+})

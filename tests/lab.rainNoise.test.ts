@@ -65,6 +65,21 @@ test("committedMarkdownIsFresh", () => {
   )
 })
 
+test("committedWorkbookIsFresh", () => {
+  // deterministic bytes (fixed document timestamps), so a stale committed workbook is caught
+  expect(
+    readFileSync(join(repoRoot, "docs/lab/rain-noise-workbook.xlsx")).equals(
+      readFileSync(join(out, "rain-noise-workbook.xlsx")),
+    ),
+  ).toBe(true)
+})
+
+test("wordingDoesNotCallTheModelPlausibleAbovePublishedPoints", () => {
+  const text = md()
+  expect(text).not.toContain("sits in the plausible band")
+  expect(text).toContain("above both published points")
+})
+
 test("plausibleAgainstPublished", () => {
   // H4: at 1 mm of damping coat the model change lies in [-15, -3] dB (fixed before any run; published points 4.6-6.3 and 10-11 dB).
   const { sheet, top, under } = beamsFromConfig(

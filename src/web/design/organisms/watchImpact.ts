@@ -18,7 +18,7 @@ import { computingIndicator } from "../molecules/computingIndicator"
 import { HONESTY_LABEL } from "./watchDay"
 
 export const IMPACT_NOTE =
-  "Each ingredient is moved alone across its range, one variable at a time, with every other input at the live simulator's values, so interactions between ingredients are not shown. Initial values only: ageing is not shown. Cost is in relative cost units. Corrosion, delamination, water contact angle and cost are proxies. Intervals, where shown, are parameter uncertainty only."
+  "Each ingredient is moved alone across its range, one variable at a time, with every other input at the live simulator's values, so interactions between ingredients are not shown. Initial values only: ageing is not shown. Cost is in relative cost units. Corrosion, delamination, water contact angle, rain noise change (coating stack only) and cost are proxies. Intervals, where shown, are parameter uncertainty only."
 export const CONTROL_WORDS: Record<(typeof CONTROLS)[number], string> = {
   none: "No control",
   C0: "C0, bare aluminium",

@@ -26,7 +26,7 @@ The coating row (damping coat 0 um) is the coating stack only: no underside laye
 | SP-046 | 114.8 | 2000 | 9.13e-02 | -19.60 | -24.42 |
 | SP-046 | 114.8 | 3000 | 2.14e-01 | -23.30 | -29.30 |
 
-Published treatments for comparison (vendor tests, methods differ, not a calibration): about 4.6 to 6.3 dB for a 1 mm self-adhesive membrane at 40 to 60 % coverage in heavy rain, and 10 to 11 dB for a sprayed compound at minimum treatment. The model at 1 mm sits in the plausible band 3 to 15 dB (plan 11 H4); at 2 and 3 mm it is outside what any published point supports and is shown only so the lab range is not guessed.
+Published treatments for comparison (vendor tests, methods differ, not a calibration): about 4.6 to 6.3 dB for a 1 mm self-adhesive membrane at 40 to 60 % coverage in heavy rain, and 10 to 11 dB for a sprayed compound at minimum treatment. The model gives -12.68 dB at 1 mm for SP-031: inside the 3 to 15 dB band fixed in plan 11 (H4) but above both published points, so read it as an upper estimate of the order of magnitude, not a prediction. At 2 and 3 mm it is outside what any published point supports and is shown only so the lab range is not guessed.
 
 ## What the model leaves out
 

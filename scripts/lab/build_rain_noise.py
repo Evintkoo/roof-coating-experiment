@@ -16,6 +16,8 @@ import json
 import math
 import re
 import sys
+import zipfile
+from datetime import datetime
 from pathlib import Path
 
 import yaml
@@ -111,6 +113,7 @@ def table_rows(ac: dict, dft: dict[str, float]):
 def markdown(ac: dict, dft: dict[str, float]) -> str:
     rows = table_rows(ac, dft)
     sheet_mm = ac["sheet"]["thickness_mm"]["value"]
+    one_mm = next(r[4] for r in rows if r[0] == CARRIER and r[1] == 1000)
     t = []
     t.append("# Rain-noise test for the lab pack\n")
     t.append(
@@ -135,8 +138,9 @@ def markdown(ac: dict, dft: dict[str, float]) -> str:
         t.append(f"| {cid} | {d:.1f} | {um} | {eta:.2e} | {db:.2f} | {dbm:.2f} |")
     t.append(
         "\nPublished treatments for comparison (vendor tests, methods differ, not a calibration): about 4.6 to 6.3 dB for a 1 mm self-adhesive membrane "
-        "at 40 to 60 % coverage in heavy rain, and 10 to 11 dB for a sprayed compound at minimum treatment. The model at 1 mm sits in the plausible band 3 to 15 dB "
-        "(plan 11 H4); at 2 and 3 mm it is outside what any published point supports and is shown only so the lab range is not guessed.\n"
+        "at 40 to 60 % coverage in heavy rain, and 10 to 11 dB for a sprayed compound at minimum treatment. The model gives "
+        f"{one_mm:.2f} dB at 1 mm for {CARRIER}: inside the 3 to 15 dB band fixed in plan 11 (H4) but above both published points, so read it as an upper estimate "
+        "of the order of magnitude, not a prediction. At 2 and 3 mm it is outside what any published point supports and is shown only so the lab range is not guessed.\n"
     )
     t.append("## What the model leaves out\n")
     t.append("- Coating stack only in the live report; the underside coat appears only here.")
@@ -195,6 +199,7 @@ def hdr(ws, row, labels):
 
 def workbook(ac: dict, dft: dict[str, float]) -> Workbook:
     wb = Workbook()
+    wb.properties.created = wb.properties.modified = datetime(2026, 12, 7)  # fixed: the same inputs give the same bytes
     wi = wb.active
     wi.title = "Inputs"
     hdr(wi, 1, ["Constant", "Value", "Unit", "Status", "Source"])
@@ -337,6 +342,26 @@ def workbook(ac: dict, dft: dict[str, float]) -> Workbook:
     return wb
 
 
+def save_deterministic(wb: Workbook, path: Path) -> None:
+    """openpyxl stamps every zip entry with the current time; rewrite the archive with a fixed one so equal inputs give equal bytes."""
+    tmp = path.with_suffix(".tmp")
+    wb.save(tmp)
+    with zipfile.ZipFile(tmp) as src, zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as dst:
+        for info in src.infolist():
+            zi = zipfile.ZipInfo(info.filename, date_time=(2026, 12, 7, 0, 0, 0))
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            zi.external_attr = info.external_attr
+            data = src.read(info.filename)
+            if info.filename == "docProps/core.xml":  # openpyxl overwrites `modified` with the save time
+                data = re.sub(
+                    rb"(<dcterms:(created|modified)[^>]*>)[^<]*(</dcterms:\2>)",
+                    rb"\g<1>2026-12-07T00:00:00Z\g<3>",
+                    data,
+                )
+            dst.writestr(zi, data)
+    tmp.unlink()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="docs/lab")
@@ -348,7 +373,7 @@ def main() -> None:
     ac = load_acoustic()
     dft = load_dft()
     (out / "rain-noise.md").write_text(markdown(ac, dft))
-    workbook(ac, dft).save(out / "rain-noise-workbook.xlsx")
+    save_deterministic(workbook(ac, dft), out / "rain-noise-workbook.xlsx")
     print(json.dumps({"level": "info", "event": "acoustic.lab.built", "n_arms": len(ARMS)}), file=sys.stderr)
 
 

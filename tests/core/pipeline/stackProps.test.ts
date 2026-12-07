@@ -402,7 +402,7 @@ test("coatingAloneChange", () => {
     const o = evaluate(c, scen(), CONTROL_LAYERS.C4, ctx)
     expect(Number.isFinite(o.rain_noise_change_db), id).toBe(true)
     expect(Math.abs(o.rain_noise_change_db), id).toBeLessThan(T_COAT_DB)
-    // derived independently from the beam model: the lumped coating is the DFT sum (D3)
+    // recomputed from the beam model functions (same maths, not an independent oracle; H1 covers that): the lumped coating is the DFT sum (D3)
     const { sheet, top, under } = beamsFromConfig(ctx.acoustic, p + m + t, 0)
     expect(o.rain_noise_change_db).toBe(
       rainNoiseChangeDb(sheet.eta, compositeEta(sheet, top, under)),

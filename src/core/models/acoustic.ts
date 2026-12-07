@@ -1,16 +1,19 @@
 import type { Acoustic } from "../config"
 import { requireIn } from "./ranges"
 
-const BIG = Number.MAX_VALUE
 const M = "acoustic"
+/** Physical bounds of a layer (1 m, 1 TPa, 100,000 kg/m3): far outside any roof layer, close enough to keep the arithmetic finite. */
+const H_MAX_M = 1
+const E_MAX_PA = 1e12
+const RHO_MAX = 1e5
 
 /** One layer of the beam: thickness (m), Young's modulus (Pa), density (kg/m3), loss factor (1). */
 export type Beam = { h_m: number; e_pa: number; rho: number; eta: number }
 
 function checkBeam(name: string, b: Beam): void {
-  requireIn(M, `${name}.h_m`, b.h_m, Number.MIN_VALUE, BIG)
-  requireIn(M, `${name}.e_pa`, b.e_pa, Number.MIN_VALUE, BIG)
-  requireIn(M, `${name}.rho`, b.rho, Number.MIN_VALUE, BIG)
+  requireIn(M, `${name}.h_m`, b.h_m, Number.MIN_VALUE, H_MAX_M)
+  requireIn(M, `${name}.e_pa`, b.e_pa, Number.MIN_VALUE, E_MAX_PA)
+  requireIn(M, `${name}.rho`, b.rho, Number.MIN_VALUE, RHO_MAX)
   requireIn(M, `${name}.eta`, b.eta, Number.MIN_VALUE, 1 - Number.EPSILON)
 }
 
