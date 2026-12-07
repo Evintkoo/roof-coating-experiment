@@ -96,7 +96,64 @@ def build_fixtures() -> dict[str, str]:
         "gradient.json": json.dumps(gradient_fixture(), separators=(",", ":")) + "\n",
         "benchmarks.json": json.dumps(gradient_benchmarks(), separators=(",", ":")) + "\n",
         "optimisation.json": json.dumps(optimisation_fixture(), separators=(",", ":")) + "\n",
+        "acoustic.json": json.dumps(acoustic_fixture(), separators=(",", ":")) + "\n",
     }
+
+
+# ---- acoustic oracle (plan 11): loss factor of a layered beam by lamina integration -------------------
+# Independent of the TypeScript closed form: every layer is cut into thin laminae, the axial strain at the
+# reference line is solved from zero net force, and the moment is summed with complex arithmetic. Heights are
+# measured from the bottom face (the TypeScript side uses the sheet mid-plane), so the check also covers the
+# origin independence of the rigidity.
+ACOUSTIC_SEED = 20261207
+ACOUSTIC_CASES = 200
+N_LAMINA = 4000
+
+
+def lamina_eta(layers: list[dict]) -> float:
+    """layers bottom to top: dicts with h_m, e_pa, eta. Returns Im(D)/Re(D) for unit curvature."""
+    z0 = 0.0
+    zs, es, dzs = [], [], []
+    for lay in layers:
+        dz = lay["h_m"] / N_LAMINA
+        z = z0 + dz * (np.arange(N_LAMINA) + 0.5)
+        zs.append(z)
+        es.append(np.full(N_LAMINA, lay["e_pa"] * (1.0 + 1j * lay["eta"])))
+        dzs.append(np.full(N_LAMINA, dz))
+        z0 += lay["h_m"]
+    z = np.concatenate(zs)
+    e = np.concatenate(es)
+    dz = np.concatenate(dzs)
+    eps0 = -np.sum(e * z * dz) / np.sum(e * dz)
+    d = np.sum(e * (eps0 + z) * z * dz)
+    return float(d.imag / d.real)
+
+
+def acoustic_beam(rng: "SplitMix64", h_lo: float, h_hi: float, e_lo: float, e_hi: float, eta_lo: float, eta_hi: float, rho_lo: float, rho_hi: float) -> dict:
+    def lg(lo: float, hi: float) -> float:
+        return math.exp(math.log(lo) + rng.uniform() * (math.log(hi) - math.log(lo)))
+
+    return {
+        "h_m": lg(h_lo, h_hi),
+        "e_pa": lg(e_lo, e_hi),
+        "rho": rho_lo + rng.uniform() * (rho_hi - rho_lo),
+        "eta": lg(eta_lo, eta_hi),
+    }
+
+
+def acoustic_fixture() -> dict:
+    rng = SplitMix64(ACOUSTIC_SEED)
+    cases = []
+    for i in range(ACOUSTIC_CASES):
+        sheet = acoustic_beam(rng, 3e-4, 1e-3, 6e10, 8e10, 5e-4, 5e-3, 2600.0, 2800.0)
+        top = acoustic_beam(rng, 2e-5, 4e-4, 5e6, 5e9, 0.05, 0.9, 1000.0, 2000.0)
+        under = acoustic_beam(rng, 1e-4, 3e-3, 5e6, 1e9, 0.05, 0.95, 1000.0, 1600.0)
+        kind = i % 4  # 0 sheet only, 1 top, 2 under, 3 both
+        top = top if kind in (1, 3) else None
+        under = under if kind in (2, 3) else None
+        stack = ([under] if under else []) + [sheet] + ([top] if top else [])
+        cases.append({"sheet": sheet, "top": top, "under": under, "eta_c": lamina_eta(stack)})
+    return {"n_lamina": N_LAMINA, "seed": ACOUSTIC_SEED, "cases": cases}
 
 
 # ---- thermal oracle: single-node roof heat balance (blueprint 4.3), plan 02 D1 -------------------
