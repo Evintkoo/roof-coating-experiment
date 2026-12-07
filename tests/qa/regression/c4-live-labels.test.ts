@@ -21,7 +21,7 @@ test("liveLabelsAndBoxValuesAreClean", async () => {
       ...document.querySelectorAll("#live-controls input[type=number]"),
     ].map((i) => (i as HTMLInputElement).value),
   }))
-  expect(r.labels.length).toBe(11)
+  expect(r.labels.length).toBe(12) // eleven plan 01 inputs plus the plan 12 underside damping coat
   for (const l of r.labels) {
     expect(l, l).not.toMatch(/\(um\)|degC|W\/m2|\(pH\)|half-sine/)
     expect((l.match(/\(/g) ?? []).length, l).toBeLessThanOrEqual(1)
