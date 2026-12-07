@@ -73,6 +73,7 @@ const point = (value: number, f: (x: number) => number): SweepOutcome => {
     delam_proxy: y,
     cost_proxy: y,
     gel_time_rel: y,
+    rain_noise_change_db: y,
   }
   const b = { lo: y, hi: y }
   return {

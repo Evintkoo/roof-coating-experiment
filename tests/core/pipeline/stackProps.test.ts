@@ -1,7 +1,14 @@
 import { beforeAll, expect, test } from "bun:test"
+import { createHash } from "node:crypto"
+import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { RESULT_COLUMNS } from "../../../src/core/columns"
 import { lhsDesign, scenarioFrom } from "../../../src/core/design"
+import {
+  beamsFromConfig,
+  compositeEta,
+  rainNoiseChangeDb,
+} from "../../../src/core/models/acoustic"
 import {
   applyTopcoat,
   midcoatSpectrum,
@@ -326,4 +333,93 @@ test("topcoatWithoutMidcoatIsAcceptedAndUsesSubstrateSpectrum", () => {
   expect(sp.gel_time_rel).toBeNaN()
   expect(sp.emissivity).toBe(ctx.mat.coating.emissivity.value)
   expect(unmodelledColumns(l)).toEqual(["gel_time_rel"])
+})
+
+// ---- plan 11: rain-noise change on Outcome (D8: results.csv, tables and manifest untouched) ----
+
+const sha = (b: string | Buffer) => createHash("sha256").update(b).digest("hex")
+const PRE_PLAN_11_FIELDS = [
+  "r_solar",
+  "t_max_c",
+  "q_in_mean_w_m2",
+  "corrosion_risk",
+  "wetting_score",
+  "wetting_theta_deg",
+  "delam_proxy",
+  "cost_proxy",
+  "gel_time_rel",
+] as const
+
+test("existingOutputsUnchanged", () => {
+  // H5. Characterization written BEFORE the change: 24 control-layer evaluations plus C1, existing fields only.
+  const rows: unknown[] = []
+  for (const i of [0, 1, 2]) {
+    const c = cand(i)
+    for (const [g, t, w] of [
+      [800, 32, 3],
+      [1000, 35, 1],
+    ] as const) {
+      const s = scenarioFrom(g, t, w, ctx.weather)
+      for (const L of Object.values(CONTROL_LAYERS)) {
+        const o = evaluate(c, s, L, ctx) as unknown as Record<string, number>
+        rows.push(PRE_PLAN_11_FIELDS.map((f) => o[f]))
+      }
+    }
+  }
+  const o1 = evaluateC1(scen(), ctx) as unknown as Record<string, number>
+  rows.push(PRE_PLAN_11_FIELDS.map((f) => o1[f]))
+  expect(sha(JSON.stringify(rows))).toBe(
+    "88884f7e7e84a0650edc34bd11bcf330937db7b7b7683d85450906431a164db2",
+  )
+  // the committed run outputs and the column list carry no rain-noise column (D8, FR-10)
+  expect(RESULT_COLUMNS.some((c) => c.includes("rain"))).toBe(false)
+  const dir = join(repoRoot, "tests/fixtures/report-run")
+  expect(sha(readFileSync(join(dir, "results.csv")))).toBe(
+    "91ff81c614df7bc6678cd8d0891afa25e10b8621de4829064a301e9c24c35348",
+  )
+  expect(sha(readFileSync(join(dir, "run_manifest.json")))).toBe(
+    "ac4fe3bf128b51ab70f5bf3acb6d44557bdb69121fe0fff9b3157e29e879bb59",
+  )
+})
+
+/** DFTs (um) of the three shortlisted recipes, docs/lab/recipes.md: primer, midcoat, topcoat. */
+const SHORTLIST: [string, number, number, number][] = [
+  ["SP-075", 7.8, 205, 3.9],
+  ["SP-031", 11.6, 175, 9.7],
+  ["SP-046", 4.7, 104, 6.1],
+]
+/** H3 threshold, fixed in the plan before any run (never edited). */
+const T_COAT_DB = 3
+
+test("coatingAloneChange", () => {
+  for (const [id, p, m, t] of SHORTLIST) {
+    const c = {
+      ...cand(0),
+      primer_dft_um: p,
+      midcoat_dft_um: m,
+      topcoat_dft_um: t,
+    }
+    const o = evaluate(c, scen(), CONTROL_LAYERS.C4, ctx)
+    expect(Number.isFinite(o.rain_noise_change_db), id).toBe(true)
+    expect(Math.abs(o.rain_noise_change_db), id).toBeLessThan(T_COAT_DB)
+    // derived independently from the beam model: the lumped coating is the DFT sum (D3)
+    const { sheet, top, under } = beamsFromConfig(ctx.acoustic, p + m + t, 0)
+    expect(o.rain_noise_change_db).toBe(
+      rainNoiseChangeDb(sheet.eta, compositeEta(sheet, top, under)),
+    )
+  }
+})
+
+test("rainNoiseBareSheetAndLayerSets", () => {
+  const c = cand(0)
+  const s = scen()
+  expect(evaluate(c, s, CONTROL_LAYERS.C0, ctx).rain_noise_change_db).toBe(0)
+  const c2 = evaluate(c, s, CONTROL_LAYERS.C2, ctx).rain_noise_change_db
+  const c4 = evaluate(c, s, CONTROL_LAYERS.C4, ctx).rain_noise_change_db
+  expect(c2).toBeLessThan(0)
+  expect(c4).toBeLessThan(c2 + 1e-12) // more coating, at least as quiet
+})
+
+test("rainNoiseNotModelledForC1", () => {
+  expect(Number.isNaN(evaluateC1(scen(), ctx).rain_noise_change_db)).toBe(true)
 })

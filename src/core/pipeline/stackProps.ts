@@ -1,6 +1,11 @@
 import { RESULT_COLUMNS } from "../columns"
 import type { Materials } from "../config"
 import type { Scenario } from "../design"
+import {
+  beamsFromConfig,
+  compositeEta,
+  rainNoiseChangeDb,
+} from "../models/acoustic"
 import { barrier } from "../models/barrier"
 import { delaminationProxy } from "../models/delamination"
 import { applyTopcoat, midcoatSpectrum, rSolarStack } from "../models/optics"
@@ -33,6 +38,8 @@ export type StackProps = {
   delam_proxy: number
   cost_proxy: number
   gel_time_rel: number
+  /** PROXY (plan 11): change in rain-noise level against the bare sheet, dB, negative = quieter; coating stack only. */
+  rain_noise_change_db: number
   spectrum: Float64Array | null
 }
 
@@ -46,6 +53,7 @@ export type Outcome = {
   delam_proxy: number
   cost_proxy: number
   gel_time_rel: number
+  rain_noise_change_db: number
   t_surface_k?: Float64Array
 }
 
@@ -125,6 +133,10 @@ export function stackProps(
       ? wettingBinder(mat)
       : null
 
+  // rain noise (plan 11, D3 + D7): the present layers lumped into one free layer, no underside layer
+  const { sheet, top } = beamsFromConfig(ctx.acoustic, dftM * 1e6, 0)
+  const rainNoise = rainNoiseChangeDb(sheet.eta, compositeEta(sheet, top, null))
+
   // cost
   const cost = mat.cost
   const terms: [boolean, number, number, number][] = [
@@ -154,6 +166,7 @@ export function stackProps(
     delam_proxy: delam,
     cost_proxy: num / den,
     gel_time_rel: gel,
+    rain_noise_change_db: rainNoise,
     spectrum,
   }
 }
@@ -189,6 +202,7 @@ export function thermalOutcomes(
       delam_proxy: sp.delam_proxy,
       cost_proxy: sp.cost_proxy,
       gel_time_rel: sp.gel_time_rel,
+      rain_noise_change_db: sp.rain_noise_change_db,
     }
     if (opts.series) o.t_surface_k = d.t_surface_k
     return o
@@ -231,6 +245,7 @@ export function evaluateC1(
     delam_proxy: nan,
     cost_proxy: nan,
     gel_time_rel: nan,
+    rain_noise_change_db: nan,
     spectrum: null,
   }
   return thermalOutcomes([{ sp, s }], ctx, opts)[0] as Outcome
