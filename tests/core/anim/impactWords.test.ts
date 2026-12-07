@@ -114,6 +114,8 @@ test("everyOutputHasPlainWords", () => {
   expect(OUTPUT_WORDS.cost_proxy).toContain("relative")
   expect(OUTPUT_WORDS.wetting_theta_deg).toContain("proxy")
   expect(OUTPUT_WORDS.rain_noise_change_db).toContain("proxy")
-  expect(OUTPUT_WORDS.rain_noise_change_db).toContain("coating stack only")
+  expect(OUTPUT_WORDS.rain_noise_change_db).toContain(
+    "underside damping coat when one is set",
+  )
   expect(OUTPUT_WORDS.rain_noise_change_db).not.toMatch(FORBIDDEN)
 })

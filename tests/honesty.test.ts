@@ -208,7 +208,7 @@ test("honestyScanAcoustic", async () => {
     expect(t).not.toMatch(OVERCLAIM_PATTERN)
   expect(OUTPUT_WORDS.rain_noise_change_db).toContain("proxy")
   for (const w of [
-    "coating stack only",
+    "underside damping coat when one is set",
     "temperature and frequency",
     "heat to the ceiling",
     "not dB(A)",

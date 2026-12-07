@@ -169,7 +169,7 @@ test("cssUsesTokensOnly", () => {
 })
 
 test("rainNoiseCaptionStatesTheLimits", () => {
-  // plan 11 FR-9, H6: coating stack only, temperature and frequency, emissivity, no absolute dB, no interval
+  // plan 11 FR-9, H6 (amended by plan 12): coating stack plus the damping coat when set, temperature and frequency, emissivity, no absolute dB, no interval
   expect(OUTPUT_UNIT.rain_noise_change_db).toBe("dB")
   const html = impactFan(
     fanProps({
@@ -181,7 +181,7 @@ test("rainNoiseCaptionStatesTheLimits", () => {
   )
   expect(html).toContain(RAIN_NOISE_LIMITS)
   for (const w of [
-    "coating stack only",
+    "underside damping coat when one is set",
     "temperature and frequency",
     "heat to the ceiling",
     "not dB(A)",

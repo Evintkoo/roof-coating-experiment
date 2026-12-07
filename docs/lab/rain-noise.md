@@ -6,7 +6,7 @@
 
 The aluminium sheet (0.5 mm) rings when drops hit it; a lossy layer bonded to it raises the loss factor (eta) and the ringing falls. The change in radiated level against the bare sheet is `-10 log10(eta_c / eta_bare)`, negative = quieter. Mass and stiffness changes are not in that number; the second change column adds a mass term (unsourced, for scale only).
 
-The coating row (damping coat 0 um) is the coating stack only: no underside layer. The other rows add a free-layer damping coat on the underside (E 30.6 MPa, loss factor 0.66, density 1300 kg/m3, all scenario).
+The coating row (damping coat 0 um) is the coating stack only: no underside layer, which is also the live report's starting state. The other rows add a free-layer damping coat on the underside (E 30.6 MPa, loss factor 0.66, density 1300 kg/m3, all scenario).
 
 | Recipe | Coating DFT (um) | Damping coat (um) | eta_c | Change (dB, PROXY) | Change with mass term (dB) |
 |---|---|---|---|---|---|
@@ -30,7 +30,7 @@ Published treatments for comparison (vendor tests, methods differ, not a calibra
 
 ## What the model leaves out
 
-- Coating stack only in the live report; the underside coat appears only here.
+- The live report applies the same model: its Underside damping coat slider (0 um to start) sets the coat, and the Range sweep can play it from 0 to 3000 um. The report has no interval and no check against a measurement.
 - Coating and damping-coat stiffness and loss factor change with temperature and frequency; one value at 25 to 30 C and 200 Hz to 5 kHz is used.
 - An underside layer changes emissivity and so heat to the ceiling; the thermal model does not see it (BLOCKED-24).
 - Foil-faced butyl tape is a constrained layer and is not modelled (BLOCKED-22).

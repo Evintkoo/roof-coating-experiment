@@ -129,7 +129,7 @@ def markdown(ac: dict, dft: dict[str, float]) -> str:
         "in that number; the second change column adds a mass term (unsourced, for scale only).\n"
     )
     t.append(
-        "The coating row (damping coat 0 um) is the coating stack only: no underside layer. The other rows add a free-layer damping coat on the underside "
+        "The coating row (damping coat 0 um) is the coating stack only: no underside layer, which is also the live report's starting state. The other rows add a free-layer damping coat on the underside "
         f"(E {ac['damp']['e_gpa']['value'] * 1000:.1f} MPa, loss factor {ac['damp']['eta']['value']}, density {ac['damp']['rho_kg_m3']['value']:.0f} kg/m3, all scenario).\n"
     )
     t.append("| Recipe | Coating DFT (um) | Damping coat (um) | eta_c | Change (dB, PROXY) | Change with mass term (dB) |")
@@ -143,7 +143,7 @@ def markdown(ac: dict, dft: dict[str, float]) -> str:
         "of the order of magnitude, not a prediction. At 2 and 3 mm it is outside what any published point supports and is shown only so the lab range is not guessed.\n"
     )
     t.append("## What the model leaves out\n")
-    t.append("- Coating stack only in the live report; the underside coat appears only here.")
+    t.append("- The live report applies the same model: its Underside damping coat slider (0 um to start) sets the coat, and the Range sweep can play it from 0 to 3000 um. The report has no interval and no check against a measurement.")
     t.append("- Coating and damping-coat stiffness and loss factor change with temperature and frequency; one value at 25 to 30 C and 200 Hz to 5 kHz is used.")
     t.append("- An underside layer changes emissivity and so heat to the ceiling; the thermal model does not see it (BLOCKED-24).")
     t.append("- Foil-faced butyl tape is a constrained layer and is not modelled (BLOCKED-22).")

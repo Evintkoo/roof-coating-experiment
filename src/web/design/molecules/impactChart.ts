@@ -29,7 +29,7 @@ export const OUTPUT_UNIT: Record<ImpactOutput, string> = {
 export const HONESTY = "Model output, not a measurement"
 /** Plan 11 FR-9: what the rain-noise output leaves out, printed under its chart. */
 export const RAIN_NOISE_LIMITS =
-  "Rain noise: coating stack only, no underside damping coat. Coating stiffness and loss factor change with temperature and frequency and one value is used. An underside layer would change heat to the ceiling, which is not modelled. Change against the bare sheet, not dB(A), no interval."
+  "Rain noise: the coating stack plus the underside damping coat when one is set (none by default). Coating stiffness and loss factor change with temperature and frequency and one value is used. An underside layer would change heat to the ceiling, which is not modelled. Change against the bare sheet, not dB(A), no interval."
 export const NO_CONTROL_TEXT = "datasheet, not modelled"
 export const PINS = ["a", "b"] as const
 export type Pin = (typeof PINS)[number]

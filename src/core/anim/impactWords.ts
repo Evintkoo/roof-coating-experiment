@@ -22,7 +22,7 @@ export const OUTPUT_WORDS: Record<ImpactOutput, string> = {
   cost_proxy: "relative cost index (not IDR)",
   wetting_theta_deg: "water contact angle (proxy)",
   rain_noise_change_db:
-    "rain noise change against the bare sheet, coating stack only (proxy, negative = quieter)",
+    "rain noise change against the bare sheet, coating stack plus the underside damping coat when one is set (proxy, negative = quieter)",
 }
 
 export const bandWord = (share: number): string =>
