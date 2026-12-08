@@ -1,6 +1,6 @@
 # Recipes for the four candidates, and the lab pack
 
-> **Model output, not a measurement.** The three recipes are the shortlisted candidates of the committed model run, converted from model variables (thicknesses, fractions) into masses. The models are uncalibrated (BLOCKED-1), the corrosion, wetting and delamination numbers are proxies, and every interval is parameter uncertainty only. These are starting recipes for coupon tests, not formulations that are known to work.
+> **Model output, not a measurement.** The first three recipes are the shortlisted candidates of the committed model run, the fourth (SP-031H) is SP-031 with a hydrophobic topcoat; all are converted from model variables (thicknesses, fractions) into masses. The models are uncalibrated (BLOCKED-1), the corrosion, wetting and delamination numbers are proxies, and every interval is parameter uncertainty only. These are starting recipes for coupon tests, not formulations that are known to work.
 
 Source run: `plan-08-run` (seed 20261121, 256 draws, run id 20261121T172730601-6a7a8fba). Workbook: `docs/lab/spandek-lab-workbook.xlsx` (live formulas; this file is generated from the same calculation by `scripts/lab/build_lab_pack.py`). Constants and their sources: `configs/lab_recipe.yaml`.
 
@@ -197,6 +197,8 @@ See `docs/lab/digital-review.md`. In short: the model cannot tell you the contac
 ## Coupon design
 
 3 candidates x {C2, C3, C4} + SP-031H x {C4} + C0 bare + C1 commercial, 3 replicates. Each replicate uses its own batch of every layer, so the three replicates are independent in the batch as well as in the coupon. Set A (36 coupons): all non-destructive tests, adhesion last. Set B (27 coupons: C0, C1, C3, C4 of each candidate, C4 only for SP-031H): corrosion. 6 spares, 69 coupons in all. Coupon numbers, replicate and blind codes are randomised with seed 20261203 and fixed in the workbook.
+
+**How to read the results.** Three replicates per condition is a screening design, not a hypothesis test: report each condition's mean, minimum and maximum, do not quote p-values, and treat a difference smaller than the spread of the replicates as no difference. The gates in the `Gates` sheet are fixed before the first coupon is coated. Decision rule after the gates: SP-031H passes all four gates, it becomes the recipe for the 1 m2 pilot patch in `roof-application.md`; if only contact angle fails, SP-031 goes to the pilot patch instead; if adhesion fails on both, stop and report.
 
 ## Open items
 

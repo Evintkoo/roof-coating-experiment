@@ -615,7 +615,7 @@ def write_markdown(path, run, meta, cands, k, py, counts, coupons):
     L = []
     w = L.append
     w("# Recipes for the four candidates, and the lab pack\n")
-    w("> **Model output, not a measurement.** The three recipes are the shortlisted candidates of the committed model run, converted from "
+    w("> **Model output, not a measurement.** The first three recipes are the shortlisted candidates of the committed model run, the fourth (SP-031H) is SP-031 with a hydrophobic topcoat; all are converted from "
       "model variables (thicknesses, fractions) into masses. The models are uncalibrated (BLOCKED-1), the corrosion, wetting and delamination "
       "numbers are proxies, and every interval is parameter uncertainty only. These are starting recipes for coupon tests, not formulations "
       "that are known to work.\n")
@@ -696,6 +696,8 @@ def write_markdown(path, run, meta, cands, k, py, counts, coupons):
       "Set A ({} coupons): all non-destructive tests, adhesion last. Set B ({} coupons: C0, C1, C3, C4 of each candidate, C4 only for SP-031H): corrosion. 6 spares, {} coupons in all. "
       "Coupon numbers, replicate and blind codes are randomised with seed {} and fixed in the workbook.\n".format(
           sum(c["set"] == "A" for c in coupons), sum(c["set"] == "B" for c in coupons), len(coupons), SEED))
+    w("**How to read the results.** Three replicates per condition is a screening design, not a hypothesis test: report each condition's mean, minimum and maximum, do not quote p-values, and treat a difference smaller than the spread of the replicates as no difference. "
+      "The gates in the `Gates` sheet are fixed before the first coupon is coated. Decision rule after the gates: SP-031H passes all four gates, it becomes the recipe for the 1 m2 pilot patch in `roof-application.md`; if only contact angle fails, SP-031 goes to the pilot patch instead; if adhesion fails on both, stop and report.\n")
     w("## Open items\n")
     w("Decided here (2026-12-04, from search results; see Procedure L0 to L2c in the workbook):\n")
     w("- **Binder**: BASF Acronal 4848 (acrylic dispersion for elastomeric roof coatings): solids about 55 %, Tg -24 C, viscosity 200 cps (BASF Brilliance Roof brochure). Density and polymer density are measured on the lot bought (L0 formula), not assumed.")
