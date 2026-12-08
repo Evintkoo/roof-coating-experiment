@@ -602,6 +602,7 @@ def build(run: Path, out: Path):
     # ---- markdown + mirror check
     py = {cid: recipe(cands[cid], k, counts[cid]["primer"], counts[cid]["mid"], counts[cid]["top"]) for cid in ORDER}
     write_markdown(out / "recipes.md", run, meta, cands, k, py, counts, coupons)
+    write_roof(out / "roof-application.md", cands, k)
     return xl, py, cellmaps
 
 
@@ -715,6 +716,109 @@ def write_markdown(path, run, meta, cands, k, py, counts, coupons):
     w("Silane molar masses and densities: Sigma-Aldrich catalogue entries 50059 (GPTES), 86578 and 131903 (TEOS), 818819 (MTES). Rutile density: CPM Industries R-500/R-602, Kronos 2190 datasheets. "
       "BaSO4 density: NOAA CAMEO Chemicals and the CAMEO wiki entry for blanc fixe. Binder: BASF Acronal 4848, solids about 55 %, Tg -24 C, 200 cps (BASF Acronal 4848 TDS and Brilliance Roof brochure, seen in search results; the TDS PDF returned 403 and was not read); polymer density 1.10 g/cm3 is a placeholder until the lot is measured. C1: Propan Heatproof HPR-980 datasheet (Scribd copy, rev 02, 2023-11-01). Adhesion cut-off: a secondary study guide, to be confirmed in the current ASTM D3359 text. "
       "All read through search results on 2026-12-03 and listed with status in `configs/lab_recipe.yaml`; replace them with the certificates of analysis of the lots used.\n")
+    Path(path).write_text("\n".join(L))
+
+
+def write_roof(path, cands, k):
+    """Roof-scale quantities per m2 and the step-by-step application, for the provisional final recipe SP-031H."""
+    kk = {n: dict(v) for n, v in k.items()}
+    kk["area_cm2"]["value"] = 10000.0   # 1 m2
+    kk["min_batch_sol_g"]["value"] = 0.0
+    kk["min_batch_mid_g"]["value"] = 0.0
+    kk["excess"]["value"] = 1.20        # roof waste allowance, owner to confirm after the pilot patch
+    V = {n: v["value"] for n, v in kk.items()}
+    ex = V["excess"]
+    out = {}
+    for cid in ("SP-031H", "SP-031"):
+        out[cid] = recipe(cands[cid], kk, 1, 1, 1)
+    c = cands["SP-031H"]
+    h = out["SP-031H"]
+    pr, mid, top = h["primer"], h["mid"], h["top"]
+    f = lambda x, n=2: f"{x:.{n}f}"
+    L = []
+    w = L.append
+    w("# Roof application: provisional final recipe SP-031H and the step-by-step procedure\n")
+    w("> **Model output turned into quantities, not a measurement and not a tested roof system.** The recipe has never been run in a lab, the models are "
+      "uncalibrated and the sol-gel layers have unknown crack and pot-life limits. This document is the procedure to follow **after** the coupon tests "
+      "(`recipes.md`) pass the gates, and it starts with a 1 m2 pilot patch, not the roof. Quantities are per m2 of roof with a "
+      f"{(ex - 1):.0%} allowance for losses (an assumption; replace it with the waste measured on the pilot patch).\n")
+    w("## Which recipe, and why it is provisional\n")
+    w("- **Provisional final recipe: SP-031H** = SP-031 primer + SP-031 midcoat + hydrophobic topcoat (MTES 0.80, 3.5 um). Chosen because the topcoat is the water-repellent layer (owner decision 2026-12-08) and SP-031 has the lowest delamination and corrosion proxies of the three model candidates.")
+    w("- **It becomes final only if the coupon gates pass** on SP-031H C4 coupons: mean contact angle above 110 deg, cross-cut adhesion class 4 or better, reflectance above the C1 control, back-side temperature lower than C1 (workbook sheet `Gates`).")
+    w("- **If contact angle fails but adhesion and reflectance pass:** keep the SP-031 topcoat (MTES 0.41, 9.7 um, quantities in the last table) and treat water repellence as a separate decision (texture or a fluorinated or silane-modified top layer).")
+    w("- **If adhesion fails on SP-031H:** the topcoat is the suspect (the model says delamination rises with MTES). Fall back to SP-031 as it is.\n")
+    w("## Layer stack (dry film)\n")
+    w("| Layer | Chemistry | Dry film | Source of the number |\n|---|---|---|---|")
+    w(f"| Primer | GPTES:TEOS {c['p1']:.2f}:{1-c['p1']:.2f} sol-gel | {c['p2']:.1f} um | model variable p2 (SP-031) |")
+    w(f"| Midcoat | TiO2:BaSO4 {c['m2']:.2f}:{1-c['m2']:.2f}, PVC {c['m1']:.3f}, acrylic binder | {c['m3']:.0f} um | model variables m1 to m3 (SP-031) |")
+    w(f"| Topcoat | MTES:TEOS {c['t1']:.2f}:{1-c['t1']:.2f} sol-gel | {c['t2']:.1f} um | owner decision, top of the allowed MTES range |\n")
+    w("## Quantities per m2 (nominal, before the allowance)\n")
+    w("| Material | Per m2, nominal | Per m2 with allowance | Per 100 m2 with allowance |\n|---|---|---|---|")
+    def q(label, g):
+        w(f"| {label} | {f(g, 1)} g | {f(g*ex, 1)} g | {f(g*ex*100/1000, 2)} kg |")
+    n = lambda lay, key: lay[key] / ex   # recipe() already applied the excess; show nominal
+    sol_p, sol_t = pr["sol_g"] / ex, top["sol_g"] / ex
+    q("Primer sol, total", sol_p)
+    q("  GPTES", pr["g_a"] / ex); q("  TEOS (primer)", pr["g_b"] / ex)
+    q("  Water (primer sol)", pr["water"] / ex); q("  Ethanol (primer sol)", pr["etoh"] / ex)
+    m = mid
+    q("Midcoat, wet total", m["b_total"] / ex)
+    q("  TiO2 rutile", m["b_ti"] / ex); q("  BaSO4", m["b_ba"] / ex)
+    q("  Acrylic emulsion as supplied", m["b_emul"] / ex)
+    q("  Water, dispersion step", m["b_water"] / ex); q("  Dispersant, active", m["b_disp"] / ex)
+    q("Topcoat sol, total", sol_t)
+    q("  MTES", top["g_a"] / ex); q("  TEOS (topcoat)", top["g_b"] / ex)
+    q("  Water (topcoat sol)", top["water"] / ex); q("  Ethanol (topcoat sol)", top["etoh"] / ex)
+    w("")
+    w(f"Midcoat: wet film about {m['wet_um']:.0f} um, so {m['coats']} coats at no more than {V['max_wet_per_coat_um']:.0f} um wet. "
+      f"Sols are about {V['sol_solids_primer']:.0%} oxide-equivalent, so the primer needs several thin passes, not one: "
+      f"{pr['sol_g']/ex:.0f} g of primer sol per m2 is about {pr['sol_g']/ex/0.85:.0f} mL (density about 0.85 g/mL for an ethanolic sol, an assumption). "
+      "Dilute acid for pH is added dropwise to the apparent pH on `Inputs` and is not counted here.\n")
+    w("## Before anyone goes on the roof (stop if any is missing)\n")
+    for t in ("The coupon gates passed for the recipe you are about to apply, with the workbook `Gates` sheet as evidence, and the pot life, pre-hydrolysis time and recoat times found on the pilot sol are written into `Inputs`.",
+              "The sheet is bare mill-finish aluminium. If the roof is already painted, coated or has a conversion coating, stop: this recipe was only designed for bare aluminium.",
+              "A named person is responsible for fall protection (harness and anchor points or edge protection, non-slip footwear, a second person on the ground). Never work on a wet, dewy or sun-hot roof. No work in a thunderstorm risk.",
+              "The building owner agrees in writing to a 1 m2 pilot patch first, understands the system is a trial and has the manufacturer's position on warranty of the sheet.",
+              "Binder, sheet and C1 products are bought, with datasheets and safety data sheets read (open items in `recipes.md`).",
+              "A weather window: dry for 24 h before and 24 h after each coat, no rain forecast, sheet temperature below 45 C at application, dew point at least 3 C below sheet temperature. These thresholds are assumptions to be replaced by the pilot sol's and the binder's datasheet limits."):
+        w(f"- {t}")
+    w("")
+    w("## Step by step\n")
+    steps = [
+        ("A0", "Mark out the pilot patch", "1 m2 on a sheet panel that is not at an edge, ridge or fastener line cluster. Photograph. Record sheet alloy, thickness, date, air and sheet temperature, humidity and dew point."),
+        ("A1", "Clean", "Dry-sweep. Wipe with isopropanol, wash with an inhibited non-etching alkaline cleaner (the one used on the coupons, L0), rinse with clean water, let dry. No abrasion, no acid etch. Accept the surface only if a thin water film wets it evenly with no beading (water-break test). Cut-edges and fastener heads get the same clean."),
+        ("A2", "Mix the primer sol", "In a ventilated place, away from ignition sources: ethanol first, then TEOS and GPTES by mass, then the water, then dilute acid dropwise to the apparent pH on `Inputs`. Note the clock. Mix only what can be applied inside the pot life measured on the pilot sol."),
+        ("A3", "Apply the primer in thin passes", f"Roller or brush, cross-hatched, thin pass each time. Target {c['p2']:.1f} um dry in total. Weigh a witness coupon (a 10 x 10 cm sheet piece laid beside the patch and treated the same) before and after each pass to follow the build-up: stop adding passes when its dry mass gain reaches {pr['m_dry']/100:.4f} g per 100 cm2 (the primer target in the workbook). Look at 10x for cracks; if cracks appear, stop and report, do not coat over them."),
+        ("A4", "Cure the primer", "Until tack-free and for the recoat time found on the pilot (not a calendar guess). Protect from rain and dew."),
+        ("A5", "Mix and apply the midcoat", f"Disperse TiO2 and BaSO4 in water and dispersant under high shear, add the emulsion slowly under low shear, check fineness and viscosity. Apply {m['coats']} coats by roller or brush, each no more than {V['max_wet_per_coat_um']:.0f} um wet, with a flash-off between coats (recoat time from the binder datasheet). Check the witness coupon mass after the last coat against the {m['m_dry']/100:.2f} g per 100 cm2 target."),
+        ("A6", "Cure the midcoat", "Until the film passes a solvent-rub and tack test and the binder datasheet's recoat or topcoat window. Do not seal damp: moisture trapped under the topcoat is the main blistering risk."),
+        ("A7", "Mix and apply the topcoat", f"Topcoat sol as A2 with MTES in place of GPTES. Thin passes (start with 2 to 3), weigh the witness coupon after each, target {c['t2']:.1f} um dry ({top['m_dry']/100:.4f} g per 100 cm2 on the witness coupon). At 10x look for crazing or haze after each pass."),
+        ("A8", "Cure and protect", "Keep dry for at least the cure time found on the pilot sol, then photograph. Do not walk on the patch until tack-free."),
+        ("A9", "Inspect and measure the pilot patch", "After 7 days dry: blind visual inspection, reflectance (portable reflectometer), contact angle and sliding angle on the patch and on the witness coupon, cross-cut adhesion on the witness coupon (the patch is not cut). Compare with the coupon results. Pass criteria are the workbook gates; write the result in `Deviations`."),
+        ("A10", "Wait and re-inspect", "One wet season month with daily rain as a minimum, photographing the patch weekly and measuring reflectance and contact angle again at the end. The aged reflectance in the model is a scenario, not a prediction; this step produces the real number."),
+        ("A11", "Go or no-go for the full roof", "Go only if every gate holds on the patch after step A10. A no-go is a result: record it, do not edit a gate. A full-roof run is a separate decision for the owner and the building owner, repeating A1 to A8 panel by panel with a fresh witness coupon per day."),
+    ]
+    w("| Step | What | How |\n|---|---|---|")
+    for sid, what, how in steps:
+        w(f"| {sid} | {what} | {how} |")
+    w("")
+    w("## Safety at roof scale (qualitative; the SDS of each lot decides)\n")
+    for t in ("Ethanol sols and silanes are flammable and irritant: no hot work, smoking or sparks within the work area, closed containers, spill kit and fire extinguisher on site, natural ventilation is not a substitute for keeping vapour away from air intakes.",
+              "GPTES contains an epoxide and may sensitise skin: nitrile gloves, goggles, long sleeves.",
+              "TiO2 and BaSO4 powder: weigh and wet at ground level in a hood or with a dust mask, never on the roof.",
+              "Sol waste is organic solvent waste, never poured into a drain or roof gutter. Rinse water from cleaning also stays out of the drain.",
+              "Aluminium is slippery when wet or coated: coated panels are slipperier than bare; plan access so nobody walks on a fresh coat."):
+        w(f"- {t}")
+    w("")
+    w("## Fallback quantities: SP-031 topcoat (MTES 0.41, 9.7 um) per m2\n")
+    t0 = out["SP-031"]["top"]
+    w("| Material | Per m2 with allowance |\n|---|---|")
+    w(f"| Topcoat sol, total | {f(t0['sol_g'], 1)} g |")
+    w(f"| MTES | {f(t0['g_a'], 1)} g |")
+    w(f"| TEOS | {f(t0['g_b'], 1)} g |")
+    w(f"| Water | {f(t0['water'], 1)} g |")
+    w(f"| Ethanol | {f(t0['etoh'], 1)} g |")
+    w("\nEverything above uses the constants of `configs/lab_recipe.yaml`; status `scenario` means assumed. Replace them with the datasheets and the pilot measurements before ordering for a roof.\n")
     Path(path).write_text("\n".join(L))
 
 
