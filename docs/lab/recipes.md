@@ -217,6 +217,14 @@ Where the base materials come from (search results of 2026-12-04, nothing verifi
 - **Acrylic emulsion**: no Indonesian bulk seller found. Pure acrylic emulsion is offered in 50 to 220 kg drums from India (INR 90 to 135 per kg) and by Chemzip (46 to 52 % solids), and Dow sells Primal EC-4811 for elastomeric roof coatings. For a lab batch of about 100 g, ask BASF Indonesia or a local paint-raw-material distributor for a sample of any pure-acrylic roof-coating emulsion; the workbook takes its solids and density from the L0 measurement, so the recipe masses follow whichever emulsion arrives.
 - **TiO2 rutile, BaSO4**: not searched for in Indonesia; any paint-grade rutile and blanc fixe with a certificate of analysis will do, the workbook takes their densities from Inputs.
 
+Sourcing search of 2026-12-08 (search results only; no price, stock or grade confirmed, ask each for a quote, the datasheet and a certificate of analysis):
+
+- **TEOS and MTES**: Merck Millipore's Indonesian pages list TEOS (800658) and MTES (818819, 250 mL bottle), price on request: https://www.merckmillipore.com/ID/id/product/Triethoxymethylsilane,MDA_CHEM-818819 and https://www.merckmillipore.com/ID/id/product/Tetraethyl-orthosilicate,MDA_CHEM-800658. No Indonesian bulk seller of either was found; Indian MTES offers are 180 kg drums.
+- **GPTES**: no seller found at all in this search (Sigma-Aldrich 50059 is the catalogue number the constants use). Ask Merck/Sigma-Aldrich Indonesia; a 3-glycidoxypropyltriethoxysilane of the same CAS from another maker is acceptable if its datasheet gives molar mass and density.
+- **TiO2 rutile**: IndoTrading lists several Indonesian sellers (Saranamitra Intikimia: rutile and anatase, 25 kg bags, for paint; Lomon R996 in 25 kg bags): https://en.indotrading.com/jual-titanium-dioxide-rutile. 25 kg is far more than the lab needs, so ask for a small sample bag. Confirm it is rutile and paint grade.
+- **BaSO4 (blanc fixe)**: a Gael Vada Indonesia barium sulphate listing exists on IndoTrading but its grade is unclear; Omya Blanc Fixe F is a paint-grade product (manufacturer page, not a local seller). Ask for a precipitated (blanc fixe) grade with a mean size near 1 um.
+- **Acrylic emulsion**: no seller of pure acrylic emulsion found in Indonesia (only finished waterproof coatings such as Aquaproof on Tokopedia, which are not a binder). Ask BASF Indonesia or a paint-raw-material distributor for a sample; the workbook takes solids and density from the lot you receive.
+
 2. A 0.1 mg balance for the gravimetric thickness of the thin layers.
 3. Prices: relative cost index only (BLOCKED-4).
 4. The model's C1 stays a US datasheet product (BLOCKED-17); the lab C1 is HPR-980.
