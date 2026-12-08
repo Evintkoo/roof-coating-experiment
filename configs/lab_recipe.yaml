@@ -123,14 +123,14 @@ materials:
       value: 1.10,
       unit: g/cm3,
       status: scenario,
-      source: "assumed density of dry acrylic polymer; no source found; take it from the emulsion datasheet",
+      source: "assumed density of dry acrylic polymer. The only dry-polymer figure found is 1.14 g/cm3 for Dow Rhoplex HG-98C (a different acrylic, search snippet). Acronal 4848's emulsion density 1.02 g/cm3 is NOT the polymer density. Measure on the lot (procedure L0)",
     }
   binder_emulsion_solids:
     {
       value: 0.55,
       unit: mass fraction,
       status: literature,
-      source: "working choice BASF Acronal 4848 (acrylic dispersion for elastomeric roof coatings): solids ca. 55 % in the BASF Mexico TDS as seen in a search result (the PDF itself returned 403 and was not read). Whether it is sold in Indonesia is not verified; replace with the datasheet of the emulsion bought",
+      source: "BASF Acronal 4848 TDS (Sept 2016, Rev 0, BASF Mexico PDF, read in full 2026-12-08): solids ca. 55 %, emulsion density ca. 1.02 g/cm3, pH ca. 8.5, viscosity ca. 200 mPa s, anionic. Whether it is sold in Indonesia is not verified (PT BASF Distribution Indonesia, Jakarta, is the route to ask); replace with the datasheet and the measured solids of the lot bought",
     }
   m_gptes:
     {

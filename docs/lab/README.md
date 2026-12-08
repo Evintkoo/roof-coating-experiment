@@ -5,6 +5,7 @@
 | `recipes.md` | the four recipes (SP-075, SP-031, SP-046 and the hydrophobic-topcoat arm SP-031H) as masses per batch, the coupon design and the open items |
 | `spandek-lab-workbook.xlsx` | the working workbook: recipe calculator per candidate, 69 randomised coupons with blind codes, batch logs, results, model-versus-measurement and gate sheets, methods, procedure, safety, deviations |
 | `roof-application.md` | the provisional final recipe (SP-031H) as quantities per m2 and per 100 m2, the stop-list before going on the roof, the step-by-step application with a 1 m2 pilot patch first, safety, and the SP-031 topcoat fallback |
+| `sources/` | the four web-research passes of 2026-12-08 (binder, pigments, sol-gel, substrate and control) with URL and page-read or snippet flag per value |
 | `digital-review.md` | review of the digital part: what the model cannot tell the lab, and what is wrong or weak in it |
 | `rain-noise.md` | plan 11: the rain-noise model result (change in level against the bare sheet, a PROXY), four test arms (bare sheet, coating, coating + underside damping coat, coating + foil-faced butyl tape), the tap and drip tests, the acceptance numbers and the materials still to be confirmed |
 | `rain-noise-workbook.xlsx` | the same model table with live formulas, entry sheets for the tap and drip tests, and the pass / FAIL / no-data gates. Rebuilt by `scripts/lab/build_rain_noise.py`; it never touches the three files above |
