@@ -28,8 +28,14 @@ from openpyxl.worksheet.datavalidation import DataValidation
 
 ROOT = Path(__file__).resolve().parents[2]
 SEED = 20261203  # fixed so the coupon randomisation is reproducible
-ROLES = {"SP-075": "high_performing", "SP-031": "balanced", "SP-046": "low_cost"}
-ORDER = ["SP-075", "SP-031", "SP-046"]
+ROLES = {"SP-075": "high_performing", "SP-031": "balanced", "SP-046": "low_cost", "SP-031H": "hydrophobic_topcoat"}
+ORDER = ["SP-075", "SP-031", "SP-046", "SP-031H"]
+COLS = "BCDE"  # column of each candidate on the Candidates sheet, in ORDER
+# SP-031H is not a model-run candidate: SP-031 with the topcoat swapped for a hydrophobic one (owner decision 2026-12-08).
+# Primer and midcoat are SP-031's; the topcoat is the top of the allowed MTES range (configs/material_ranges.yaml) at a thin film.
+HYBRID = {"base": "SP-031", "t1": 0.80, "t2": 3.5}
+# C4 only (sets A and B): the arm exists to compare its topcoat with SP-031's, so C2 and C3 add nothing.
+HYBRID_CONDS = {"A": ("C4",), "B": ("C4",)}
 RESOLUTION_WARN = 0.05  # relative balance resolution above this is flagged in the pack
 
 BLUE = Font(color="0000CC")
@@ -65,10 +71,11 @@ def load_candidates(run: Path) -> dict:
                     "m3": float(r["midcoat_dft_um"]), "t1": float(r["topcoat_mtes_molfrac"]),
                     "t2": float(r["topcoat_dft_um"]),
                 }
-    assert set(out) == set(ROLES), "the three shortlisted candidates are not all in candidates.csv"
+    assert set(out) == set(ROLES) - {"SP-031H"}, "the three shortlisted candidates are not all in candidates.csv"
     for cid in out:
         card = next((run / "candidate_cards").glob(f"*_{cid}.md"))
         out[cid]["pred"] = parse_card(card.read_text())
+    out["SP-031H"] = {**out[HYBRID["base"]], "t1": HYBRID["t1"], "t2": HYBRID["t2"], "pred": {}}
     meta = json.loads((run / "run_meta.json").read_text())
     meta = f"seed {meta['seed']}, {meta['n_mc']} draws, run id {meta['run_id']}"
     return out, meta
@@ -258,9 +265,10 @@ def plan_coupons(cands) -> list[dict]:
         sets.append(("B", "C0", "-", rep))
         sets.append(("B", "C1", "-", rep))
         for cid in ORDER:
-            for cond in ("C2", "C3", "C4"):
+            hyb = cid == "SP-031H"
+            for cond in HYBRID_CONDS["A"] if hyb else ("C2", "C3", "C4"):
                 sets.append(("A", cond, cid, rep))
-            for cond in ("C3", "C4"):
+            for cond in HYBRID_CONDS["B"] if hyb else ("C3", "C4"):
                 sets.append(("B", cond, cid, rep))
     rng.shuffle(sets)
     sets += [("S", "", "", 0)] * 6
@@ -326,17 +334,17 @@ def build(run: Path, out: Path):
 
     # ---- Candidates (design + predictions + layer densities for the gravimetric DFT)
     wc = wb.create_sheet("Candidates", 1)
-    hdr(wc, 1, ["Quantity", "SP-075 high_performing", "SP-031 balanced", "SP-046 low_cost", "Note"], [46, 22, 22, 22, 90])
+    hdr(wc, 1, ["Quantity", "SP-075 high_performing", "SP-031 balanced", "SP-046 low_cost", "SP-031H hydrophobic_topcoat", "Note"], [46, 22, 22, 22, 26, 90])
     design = [("p1", "Primer GPTES mole fraction"), ("p2", "Primer DFT (um)"), ("m1", "Midcoat PVC"), ("m2", "Midcoat TiO2 share of pigment"),
               ("m3", "Midcoat DFT (um)"), ("t1", "Topcoat MTES mole fraction"), ("t2", "Topcoat DFT (um)")]
     r = 2
-    sect(wc, r, "Design values (model variables)", 5); r += 1
+    sect(wc, r, "Design values (model variables)", 6); r += 1
     for key, lab in design:
         wc.cell(row=r, column=1, value=lab)
         for j, cid in enumerate(ORDER, 2):
             wc.cell(row=r, column=j, value=f"='R_{cid}'!{cellmaps[cid][key]}")
         r += 1
-    sect(wc, r, "Model predictions: value [p5, p95 parameter uncertainty only]. PROXY = relative index, not a measurement.", 5); r += 1
+    sect(wc, r, "Model predictions: value [p5, p95 parameter uncertainty only]. PROXY = relative index, not a measurement. SP-031H has no model run (empty cells): SP-031 with the topcoat swapped.", 6); r += 1
     pred_rows = {}
     quantities = [("Solar reflectance r_solar, initial", "r_solar"), ("Peak surface temperature, mean of scenarios (°C)", "t_mean"),
                   ("Peak surface temperature, hottest scenario W9 (°C)", "t_w9"), ("Corrosion index (PROXY)", "corr"),
@@ -352,7 +360,7 @@ def build(run: Path, out: Path):
             r += 1
     wc.cell(row=r, column=1, value="Source").font = BOLD
     wc.cell(row=r, column=2, value=f"candidate cards of {run.name} ({meta})"); r += 1
-    sect(wc, r, "Dry-film densities used to turn a weighed Delta-m into a DFT (from the recipe sheets)", 5); r += 1
+    sect(wc, r, "Dry-film densities used to turn a weighed Delta-m into a DFT (from the recipe sheets)", 6); r += 1
     dens_rows = {}
     for lab, key in (("Primer dry film density (g/cm3)", "pr"), ("Midcoat dry film density (g/cm3)", "mid"), ("Topcoat dry film density (g/cm3)", "tp")):
         wc.cell(row=r, column=1, value=lab)
@@ -383,7 +391,7 @@ def build(run: Path, out: Path):
         for ci, v in enumerate(vals, 1):
             wk.cell(row=i, column=ci, value=v)
         if c["cand"] in ORDER:
-            col = {"SP-075": "B", "SP-031": "C", "SP-046": "D"}[c["cand"]]
+            col = COLS[ORDER.index(c["cand"])]
             A = "A_cm2"
             has_p = c["cond"] in ("C2", "C4")
             has_m = c["cond"] in ("C2", "C3", "C4")
@@ -468,7 +476,7 @@ def build(run: Path, out: Path):
     rr = 2
     for label, key, rq in (("Solar reflectance", "r_solar", "r_solar"), ("Contact angle (deg)", "ca", "contact_angle_deg")):
         for j, cid in enumerate(ORDER):
-            col = "BCD"[j]
+            col = COLS[j]
             wm.cell(row=rr, column=1, value=label)
             wm.cell(row=rr, column=2, value=cid)
             wm.cell(row=rr, column=3, value=f"=Candidates!{col}{pred_rows[(key,0)]}")
@@ -485,7 +493,7 @@ def build(run: Path, out: Path):
 
     # ---- Gates
     wg = wb.create_sheet("Gates")
-    hdr(wg, 1, ["Gate (blueprint 8.1)", "Rule", "SP-075", "SP-031", "SP-046", "Note"], [30, 46, 14, 14, 14, 70])
+    hdr(wg, 1, ["Gate (blueprint 8.1)", "Rule", "SP-075", "SP-031", "SP-046", "SP-031H", "Note"], [30, 46, 14, 14, 14, 14, 70])
     def agg(fn, cand, q, cond="C4"):
         return f'{fn}(Results!$G$2:$G$1000,Results!$C$2:$C$1000,"{cand}",Results!$B$2:$B$1000,"{cond}",Results!$F$2:$F$1000,"{q}")'
     gates = [
@@ -506,7 +514,7 @@ def build(run: Path, out: Path):
         wg.cell(row=i, column=2, value=rule).alignment = WRAP
         for j, cid in enumerate(ORDER):
             wg.cell(row=i, column=3 + j, value=fn(cid))
-        wg.cell(row=i, column=6, value=note).alignment = WRAP
+        wg.cell(row=i, column=7, value=note).alignment = WRAP
     wg.cell(row=len(gates) + 3, column=1, value="A gate that shows FAIL is a result. Do not change a rule after seeing data; record a decision in Deviations.").font = Font(italic=True)
 
     # ---- Tests (methods)
@@ -568,16 +576,16 @@ def build(run: Path, out: Path):
 
     # ---- README
     lines = [
-        "Spandek lab workbook: three candidate recipes for the aluminium coupon experiment",
+        "Spandek lab workbook: four candidate recipes (three from the model run, one hydrophobic-topcoat hybrid) for the aluminium coupon experiment",
         "",
         "MODEL OUTPUT, NOT A MEASUREMENT. Recipes are masses derived from an uncalibrated scenario model. Predictions, intervals (parameter uncertainty only) and PROXY indices are labelled as such.",
         f"Built {run.name} ({meta}); seed of the coupon randomisation {SEED}. Generator: scripts/lab/build_lab_pack.py; constants: configs/lab_recipe.yaml.",
         "",
-        "Order of use: Inputs (replace every 'scenario' value with the datasheet of what you bought) > R_SP-075 / R_SP-031 / R_SP-046 (masses) > Batch_* (weigh and log) > Coupons (weigh each layer; DFT computes) > Results > Compare, Gates.",
+        "Order of use: Inputs (replace every 'scenario' value with the datasheet of what you bought) > R_SP-075 / R_SP-031 / R_SP-046 / R_SP-031H (masses) > Batch_* (weigh and log) > Coupons (weigh each layer; DFT computes) > Results > Compare, Gates.",
         "",
-        "Sheets: Inputs, Candidates, R_* (recipe per candidate), Coupons (63 coupons, randomised, with blind codes), Blind_key, Batch_Primer/Midcoat/Topcoat, Results, Compare, Gates, Tests, Procedure, Safety, Deviations.",
+        f"Sheets: Inputs, Candidates, R_* (recipe per candidate), Coupons ({len(coupons)} coupons, randomised, with blind codes), Blind_key, Batch_Primer/Midcoat/Topcoat, Results, Compare, Gates, Tests, Procedure, Safety, Deviations.",
         "Colours: blue text on yellow = a cell you enter or may change; red fill on Inputs = scenario status (assumed, not sourced).",
-        "Design: 3 candidates x {C2, C3, C4} + C0 + C1 = 11 conditions; 3 replicates, each replicate from its own independent batch of every layer; set A (performance, adhesion last) and set B (corrosion: C0, C1, C3, C4).",
+        "Design: 3 candidates x {C2, C3, C4} + SP-031H x {C4} + C0 + C1; 3 replicates, each replicate from its own independent batch of every layer; set A (performance, adhesion last) and set B (corrosion: C0, C1, C3, C4).",
         "Controls (blueprint 1.4): C0 bare aluminium, C1 commercial reflective coating (working choice Propan Heatproof HPR-980, an Indonesian tintable heat-reflective roof coating; confirm it is on sale, save its datasheet), C2 primer + midcoat, C3 midcoat + topcoat, C4 full system.",
         "Open before the first coupon is coated: see Procedure step P0 and docs/lab/recipes.md section 'Open items'.",
     ]
@@ -605,14 +613,14 @@ def write_markdown(path, run, meta, cands, k, py, counts, coupons):
     V = {n: v["value"] for n, v in k.items()}
     L = []
     w = L.append
-    w("# Recipes for the three candidates, and the lab pack\n")
+    w("# Recipes for the four candidates, and the lab pack\n")
     w("> **Model output, not a measurement.** The three recipes are the shortlisted candidates of the committed model run, converted from "
       "model variables (thicknesses, fractions) into masses. The models are uncalibrated (BLOCKED-1), the corrosion, wetting and delamination "
       "numbers are proxies, and every interval is parameter uncertainty only. These are starting recipes for coupon tests, not formulations "
       "that are known to work.\n")
     w(f"Source run: `{run.name}` ({meta}). Workbook: `docs/lab/spandek-lab-workbook.xlsx` (live formulas; this file is generated from the same calculation by `scripts/lab/build_lab_pack.py`). Constants and their sources: `configs/lab_recipe.yaml`.\n")
-    w("## The three recipes at a glance\n")
-    w("| | SP-075 high-performing | SP-031 balanced | SP-046 low-cost |\n|---|---|---|---|")
+    w("## The four recipes at a glance\n")
+    w("| | SP-075 high-performing | SP-031 balanced | SP-046 low-cost | SP-031H hydrophobic topcoat |\n|---|---|---|---|---|")
     c = cands
     def row(lbl, f):
         w(f"| {lbl} | " + " | ".join(f(cid) for cid in ORDER) + " |")
@@ -633,8 +641,12 @@ def write_markdown(path, run, meta, cands, k, py, counts, coupons):
     row("Model corrosion index, PROXY", lambda i: p(i, "Corrosion index (PROXY)"))
     row("Model delamination index, PROXY", lambda i: p(i, "Delamination index (PROXY)"))
     row("Model cost index (relative units, not IDR)", lambda i: p(i, "Cost index (PROXY)"))
-    row("Model decision", lambda i: {"SP-075": "go to coupon lab", "SP-031": "go to coupon lab", "SP-046": "revise (delamination proxy 0.612 over the 0.5 limit)"}[i])
+    row("Model decision", lambda i: {"SP-075": "go to coupon lab", "SP-031": "go to coupon lab", "SP-046": "revise (delamination proxy 0.612 over the 0.5 limit)", "SP-031H": "not modelled: SP-031 with a hydrophobic topcoat (owner decision)"}[i])
     w("")
+    w("SP-031H is SP-031 with its topcoat replaced by the most hydrophobic one the model allows (MTES 0.80, 3.5 um, thin so it cracks less). It has no model run: "
+      "every model row above is n/a, and the delamination proxy for it would rise because the formula penalises MTES (an assumed ranking, see digital-review.md finding 2). "
+      "It is there to answer one lab question: does a high-MTES sol-gel topcoat reach 110 deg, and does it still adhere? Compare it with SP-031 (C4 against C4). "
+      "If contact angle stays under 90 deg, the film needs texture or a fluorinated or silane-modified top layer. Only C4 coupons are made for it.\n")
     w("SP-046 is in the pack because the blueprint asks for three candidates (section 7.4) and it is the low-cost arm; the model itself says \"revise\" for it. "
       "Keep it as the arm that tests the low-PVC, high-MTES corner, and expect it to be the one most likely to fail adhesion.\n")
 
@@ -679,9 +691,10 @@ def write_markdown(path, run, meta, cands, k, py, counts, coupons):
     w("## What the model review changes for the lab\n")
     w("See `docs/lab/digital-review.md`. In short: the model cannot tell you the contact angle or the primer/topcoat crack limit; the lab is where these are decided, so the workbook measures them first and compares with the model afterwards.\n")
     w("## Coupon design\n")
-    w("3 candidates x {{C2, C3, C4}} + C0 bare + C1 commercial = 11 conditions, 3 replicates. Each replicate uses its own batch of every layer, so the three replicates are independent in the batch as well as in the coupon. "
-      "Set A (33 coupons): all non-destructive tests, adhesion last. Set B (24 coupons: C0, C1, C3, C4 of each candidate): corrosion. 6 spares, 63 coupons in all. "
-      "Coupon numbers, replicate and blind codes are randomised with seed {} and fixed in the workbook.\n".format(SEED))
+    w("3 candidates x {{C2, C3, C4}} + SP-031H x {{C4}} + C0 bare + C1 commercial, 3 replicates. Each replicate uses its own batch of every layer, so the three replicates are independent in the batch as well as in the coupon. "
+      "Set A ({} coupons): all non-destructive tests, adhesion last. Set B ({} coupons: C0, C1, C3, C4 of each candidate, C4 only for SP-031H): corrosion. 6 spares, {} coupons in all. "
+      "Coupon numbers, replicate and blind codes are randomised with seed {} and fixed in the workbook.\n".format(
+          sum(c["set"] == "A" for c in coupons), sum(c["set"] == "B" for c in coupons), len(coupons), SEED))
     w("## Open items\n")
     w("Decided here (2026-12-04, from search results; see Procedure L0 to L2c in the workbook):\n")
     w("- **Binder**: BASF Acronal 4848 (acrylic dispersion for elastomeric roof coatings): solids about 55 %, Tg -24 C, viscosity 200 cps (BASF Brilliance Roof brochure). Density and polymer density are measured on the lot bought (L0 formula), not assumed.")

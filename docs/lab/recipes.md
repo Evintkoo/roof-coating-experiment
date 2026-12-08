@@ -1,26 +1,28 @@
-# Recipes for the three candidates, and the lab pack
+# Recipes for the four candidates, and the lab pack
 
 > **Model output, not a measurement.** The three recipes are the shortlisted candidates of the committed model run, converted from model variables (thicknesses, fractions) into masses. The models are uncalibrated (BLOCKED-1), the corrosion, wetting and delamination numbers are proxies, and every interval is parameter uncertainty only. These are starting recipes for coupon tests, not formulations that are known to work.
 
 Source run: `plan-08-run` (seed 20261121, 256 draws, run id 20261121T172730601-6a7a8fba). Workbook: `docs/lab/spandek-lab-workbook.xlsx` (live formulas; this file is generated from the same calculation by `scripts/lab/build_lab_pack.py`). Constants and their sources: `configs/lab_recipe.yaml`.
 
-## The three recipes at a glance
+## The four recipes at a glance
 
-| | SP-075 high-performing | SP-031 balanced | SP-046 low-cost |
-|---|---|---|---|
-| Primer GPTES : TEOS (mol) | 0.62 : 0.38 | 0.73 : 0.27 | 0.63 : 0.37 |
-| Primer DFT (um) | 7.8 | 11.6 | 4.7 |
-| Midcoat PVC (pigment / dry film) | 0.338 | 0.310 | 0.163 |
-| Midcoat TiO2 : BaSO4 (pigment volume) | 0.78 : 0.22 | 0.76 : 0.24 | 0.68 : 0.32 |
-| Midcoat DFT (um) | 205 | 175 | 104 |
-| Topcoat MTES : TEOS (mol) | 0.62 : 0.38 | 0.41 : 0.59 | 0.78 : 0.22 |
-| Topcoat DFT (um) | 3.9 | 9.7 | 6.1 |
-| Model r_solar, initial | 0.944 [0.942, 0.947] | 0.920 [0.914, 0.926] | 0.914 [0.909, 0.918] |
-| Model contact angle, PROXY (deg) | 73.2 [64.3, 110.8] | 58.6 [38.6, 103.8] | 84.7 [77.5, 117.0] |
-| Model corrosion index, PROXY | 0.701 [0.595, 0.827] | 0.612 [0.490, 0.784] | 0.817 [0.746, 0.868] |
-| Model delamination index, PROXY | 0.382 [0.381, 0.382] | 0.178 [0.173, 0.193] | 0.612 [0.612, 0.612] |
-| Model cost index (relative units, not IDR) | 0.639 | 0.589 | 0.343 |
-| Model decision | go to coupon lab | go to coupon lab | revise (delamination proxy 0.612 over the 0.5 limit) |
+| | SP-075 high-performing | SP-031 balanced | SP-046 low-cost | SP-031H hydrophobic topcoat |
+|---|---|---|---|---|
+| Primer GPTES : TEOS (mol) | 0.62 : 0.38 | 0.73 : 0.27 | 0.63 : 0.37 | 0.73 : 0.27 |
+| Primer DFT (um) | 7.8 | 11.6 | 4.7 | 11.6 |
+| Midcoat PVC (pigment / dry film) | 0.338 | 0.310 | 0.163 | 0.310 |
+| Midcoat TiO2 : BaSO4 (pigment volume) | 0.78 : 0.22 | 0.76 : 0.24 | 0.68 : 0.32 | 0.76 : 0.24 |
+| Midcoat DFT (um) | 205 | 175 | 104 | 175 |
+| Topcoat MTES : TEOS (mol) | 0.62 : 0.38 | 0.41 : 0.59 | 0.78 : 0.22 | 0.80 : 0.20 |
+| Topcoat DFT (um) | 3.9 | 9.7 | 6.1 | 3.5 |
+| Model r_solar, initial | 0.944 [0.942, 0.947] | 0.920 [0.914, 0.926] | 0.914 [0.909, 0.918] | n/a |
+| Model contact angle, PROXY (deg) | 73.2 [64.3, 110.8] | 58.6 [38.6, 103.8] | 84.7 [77.5, 117.0] | n/a |
+| Model corrosion index, PROXY | 0.701 [0.595, 0.827] | 0.612 [0.490, 0.784] | 0.817 [0.746, 0.868] | n/a |
+| Model delamination index, PROXY | 0.382 [0.381, 0.382] | 0.178 [0.173, 0.193] | 0.612 [0.612, 0.612] | n/a |
+| Model cost index (relative units, not IDR) | 0.639 | 0.589 | 0.343 | n/a |
+| Model decision | go to coupon lab | go to coupon lab | revise (delamination proxy 0.612 over the 0.5 limit) | not modelled: SP-031 with a hydrophobic topcoat (owner decision) |
+
+SP-031H is SP-031 with its topcoat replaced by the most hydrophobic one the model allows (MTES 0.80, 3.5 um, thin so it cracks less). It has no model run: every model row above is n/a, and the delamination proxy for it would rise because the formula penalises MTES (an assumed ranking, see digital-review.md finding 2). It is there to answer one lab question: does a high-MTES sol-gel topcoat reach 110 deg, and does it still adhere? Compare it with SP-031 (C4 against C4). If contact angle stays under 90 deg, the film needs texture or a fluorinated or silane-modified top layer. Only C4 coupons are made for it.
 
 SP-046 is in the pack because the blueprint asks for three candidates (section 7.4) and it is the low-cost arm; the model itself says "revise" for it. Keep it as the arm that tests the low-PVC, high-MTES corner, and expect it to be the one most likely to fail adhesion.
 
@@ -147,13 +149,54 @@ Per coupon: dry mass 1.675 g, wet film about 221 um, so 2 coats at <= 150 um wet
 
 Per coupon: dry mass 0.0911 g. **A 0.01 g balance reads this to 11%: use a 0.1 mg balance.**
 
+## SP-031H (hydrophobic_topcoat)
+
+Batch: one independent batch of each layer per replicate (3 replicates). Coupons coated from one batch: primer 2, midcoat 2, topcoat 2. Batch size is 30% over the need and is never below the minimum batch.
+
+### Primer (GPTES : TEOS sol-gel, target 11.6 um dry)
+
+| Ingredient | Per batch | Note |
+|---|---|---|
+| GPTES | 3.681 g (3.666 mL) | 0.73 of the silane moles |
+| TEOS | 1.002 g (1.074 mL) | 0.27 of the silane moles |
+| Deionised water | 3.183 g | r = 3 mol per mol Si-OR |
+| Ethanol, absolute | 17.1 g | balance to 25.0 g of sol (10% oxide-equivalent) |
+| Dilute acid | to apparent pH 4.25 | dropwise; record the volume |
+
+Per coupon: dry mass 0.1744 g (balance resolution 0.06% of it at 0.1 mg).
+
+### Midcoat (TiO2 / BaSO4 in acrylic, PVC 0.310, target 175 um dry)
+
+| Ingredient | Per batch | Note |
+|---|---|---|
+| TiO2 rutile | 14.41 g | 0.76 of pigment volume |
+| BaSO4 | 4.85 g | 0.24 of pigment volume |
+| Acrylic emulsion (as supplied) | 20.17 g | assumes 55% solids, replace with the datasheet |
+| Water, dispersion step | 10.37 g | |
+| Dispersant, active | 0.193 g | 1 % on pigment; not in the model |
+| Batch wet mass | 50.0 g | scale-up 3.21x over the coupon need |
+
+Per coupon: dry mass 3.642 g, wet film about 409 um, so 3 coats at <= 150 um wet. PVC/CPVC 0.69 against a scenario CPVC of 0.45.
+
+### Topcoat (MTES : TEOS sol-gel, target 3.5 um dry)
+
+| Ingredient | Per batch | Note |
+|---|---|---|
+| MTES | 5.427 g (6.063 mL) | 0.80 of the silane moles |
+| TEOS | 1.585 g (1.699 mL) | 0.20 of the silane moles |
+| Deionised water | 6.580 g | r = 3 |
+| Ethanol, absolute | 11.4 g | balance to 25.0 g of sol |
+| Dilute acid | to apparent pH 4.25 | dropwise; record the volume |
+
+Per coupon: dry mass 0.0525 g. **A 0.01 g balance reads this to 19%: use a 0.1 mg balance.**
+
 ## What the model review changes for the lab
 
 See `docs/lab/digital-review.md`. In short: the model cannot tell you the contact angle or the primer/topcoat crack limit; the lab is where these are decided, so the workbook measures them first and compares with the model afterwards.
 
 ## Coupon design
 
-3 candidates x {C2, C3, C4} + C0 bare + C1 commercial = 11 conditions, 3 replicates. Each replicate uses its own batch of every layer, so the three replicates are independent in the batch as well as in the coupon. Set A (33 coupons): all non-destructive tests, adhesion last. Set B (24 coupons: C0, C1, C3, C4 of each candidate): corrosion. 6 spares, 63 coupons in all. Coupon numbers, replicate and blind codes are randomised with seed 20261203 and fixed in the workbook.
+3 candidates x {C2, C3, C4} + SP-031H x {C4} + C0 bare + C1 commercial, 3 replicates. Each replicate uses its own batch of every layer, so the three replicates are independent in the batch as well as in the coupon. Set A (36 coupons): all non-destructive tests, adhesion last. Set B (27 coupons: C0, C1, C3, C4 of each candidate, C4 only for SP-031H): corrosion. 6 spares, 69 coupons in all. Coupon numbers, replicate and blind codes are randomised with seed 20261203 and fixed in the workbook.
 
 ## Open items
 
