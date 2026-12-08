@@ -40,3 +40,18 @@ runs for these three candidates, `sensitivity.csv`, `draws.csv`, the HTML report
 - Measures contact angle, sliding angle, cracking and adhesion on every candidate, with model and measurement side by side (`Compare`, `Gates`).
 - Uses independent batches per replicate, blind codes, and a 0.1 mg balance requirement so the thin layers can be checked gravimetrically.
 - Keeps SP-046 as the expected-to-fail arm and says so, instead of presenting three equal "go" candidates.
+
+## Addendum 2026-12-08: what the web research changes
+
+Four research passes (`docs/lab/sources/`) checked the review's open questions against literature and datasheets. **Page read** means the source was read in full; everything else is a search snippet.
+
+| Review item | What the research found | Effect |
+|---|---|---|
+| Finding 1: contact angle never reaches 110 deg | Smooth MTES:TEOS films measured 75 to 86 deg in the sources read; the one value above 100 deg read in full is 103 to 106 deg, on a textured 3:1 MTES:TEOS film aged 10 days and calcined at 200 C. No smooth film above 110 deg was found. | The literature agrees with the model that a smooth film will not reach 110 deg. SP-031H (MTES 0.80, 3.5 um) is expected to land below it unless textured or fluorinated; the lab measures it and the roof procedure falls back to SP-031. |
+| Finding 3: primer thickness and cracking | One dip of a TEOS/GPTMS sol gave 3.4 um; multilayers dried between coats cracked and lifted off (page read). No crack-free limit per coat was found. | 5 to 12 um of primer remains untested; the lab weighs after each thin pass and stops at cracks. |
+| Optics: binder refractive index 1.48, polymer density 1.10, CPVC 0.45 | The Acronal 4848 datasheet (page read) gives emulsion density 1.02 g/cm3 and solids about 55 %; no source for a dry polymer density of this binder, for n = 1.48 or for CPVC was found. Another acrylic is quoted at 1.14 g/cm3 (snippet). | These three stay scenario values; the lot is measured in procedure step L0. |
+| Substrate reflectance 0.65 and emittance 0.09 | No measured value for AA 3003 or 1100. ORNL measured unpainted galvanized steel at 0.66 and 0.06 new, 0.32 and 0.09 after 30 days (page read). | 0.65 holds only for fresh clean sheet; the model's lower bound 0.55 does not cover weathered sheet. The lab measures C0 fresh. |
+| Sol chemistry (water ratio 3, pH 4.25) | The sol-gel recipes read use GPTMS (not GPTES) at pH about 2.2 to 2.5 and no source uses pH 4.25. | The pilot sol should be tried at pH 2.5 beside 4.25 before the replicates; the model has no pH sensitivity anyway. |
+| Control C1 | The Propan HPR-980 brochure (page read) gives about 85 % total solar reflectance for the white at 300 um (test method not named), 2 coats, 0.5 L/m2. | Lab C1 follows the brochure; the model's C1 stays the US datasheet product (BLOCKED-17). |
+
+Still not checked: the Mie implementation, the optimiser's convergence, the thermal correlation's source, and the gate (`bun run check`, which could not be run on a loaded machine). Nothing in the model code or in `configs/materials.yaml` was changed.
